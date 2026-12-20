@@ -1,4 +1,4 @@
-import { convertWebp } from "../../lib/helpers.js";
+import { convertMedia } from "../../lib/helpers.js";
 
 export default {
     name: "tovideo",
@@ -10,7 +10,7 @@ export default {
         prefix,
         command
     }) => {
-        const resultUrl = await convertWebp(client, m, "mp4", {
+        const resultUrl = await convertMedia(client, m, "mp4", {
             prefix,
             command
         });

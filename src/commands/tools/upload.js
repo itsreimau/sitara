@@ -20,12 +20,13 @@ export default {
         const resultUrl = await uploadMedia(client, m);
         if (!resultUrl) return await m.reply("Gagal mengunggah file.");
 
+        const caption = [`${bold("URL")}: ${resultUrl}`, "File kedaluwarsa 24 jam."];
         await client.sendInteractive(m.chat, [{
             text: "Salin URL",
             copy: resultUrl
         }], m, {
-            text: `${bold("URL")}: ${resultUrl}`,
-            footer: "File kedaluwarsa 24 jam.",
-        }).catch(async () => await m.reply(`${bold("URL")}: ${resultUrl}\nFile kedaluwarsa 24 jam.`));
+            text: caption[0],
+            footer: caption[1]
+        }).catch(async () => await m.reply(caption.join("\n")));
     }
 };

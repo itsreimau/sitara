@@ -1,4 +1,4 @@
-import { createUrl } from "../../lib/api.js";
+import { andre } from "../../lib/request.js";
 import { bold } from "../../lib/format.js";
 import { requireMedia, requireText, uploadMedia } from "../../lib/helpers.js";
 
@@ -32,12 +32,12 @@ export default {
         const imageUrl = await uploadMedia(client, m);
         if (!imageUrl) return await m.reply("Gagal mengunggah gambar.");
 
-        const resultUrl = createUrl("andre", "/api", {
+        const result = await andre("/api", {
             endpoint: "editimg",
             prompt: input,
             imageUrl
         });
 
-        await client.sendMedia(m.chat, resultUrl, `${bold("Prompt")}: ${input}`, m);
+        await client.sendMedia(m.chat, result, `${bold("Prompt")}: ${input}`, m);
     }
 };

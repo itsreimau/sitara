@@ -1,4 +1,4 @@
-import { createUrl } from "../../lib/api.js";
+import { nexray } from "../../lib/request.js";
 import { requireMedia, uploadMedia } from "../../lib/helpers.js";
 
 export default {
@@ -20,9 +20,9 @@ export default {
         const uploadUrl = await uploadMedia(client, m);
         if (!uploadUrl) return await m.reply("Gagal mengunggah gambar.");
 
-        const resultUrl = createUrl("nexray", "/tools/removebg", {
+        const result = await nexray("/tools/removebg", {
             url: uploadUrl
         });
-        await client.sendMedia(m.chat, resultUrl, "", m);
+        await client.sendMedia(m.chat, result, "", m);
     }
 };

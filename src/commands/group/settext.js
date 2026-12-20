@@ -1,11 +1,12 @@
-import { getRandomElement, handleSetText } from "../../lib/helpers.js";
+import { Utilities } from "@itsliaaa/starforge";
+import { handleSetText } from "../../lib/helpers.js";
 
 const validKeys = ["goodbye", "intro", "welcome"];
 
 const listText = [
     "- goodbye (Teks keluar grup, variabel: %tag%, %subject%, %description%)",
     "- intro (Teks intro grup)",
-    "- welcome (Teks sambutan, variabel: %tag%, %subject%, %description%)",
+    "- welcome (Teks sambutan, variabel: %tag%, %subject%, %description%)"
 ].join("\n");
 
 export default {
@@ -29,7 +30,7 @@ export default {
             validKeys: validKeys,
             prefix,
             command,
-            example: getRandomElement(["welcome Selamat datang %tag% di %subject%!", "welcome delete"]),
+            example: Utilities.randomValue(["welcome Selamat datang %tag% di %subject%!", "welcome delete"]),
             listText: listText,
             onSave: () => db.save()
         });

@@ -1,4 +1,4 @@
-import { createUrl, request } from "../../lib/api.js";
+import { Scraper } from "@itsliaaa/starforge";
 import { bold } from "../../lib/format.js";
 import { requireUrl } from "../../lib/helpers.js";
 
@@ -19,26 +19,23 @@ export default {
         });
         if (!url) return;
 
-        const apiUrl = createUrl("zellrayy", "/download/tiktok", {
-            url
-        });
-        const res = await request.get(apiUrl);
-        const result = res.data?.result;
-        if (!result) return await m.reply("Media tidak ditemukan.");
+        const result = await Scraper.tiktokio(url);
+        if (!result?.media?.length) return await m.reply("Media tidak ditemukan.");
 
         const caption = `${bold("URL")}: ${url}`;
-        if (Array.isArray(result.images) && result.images.length) {
-            if (result.images.length === 1)
-                await client.sendMedia(m.chat, result.images[0], caption, m);
-            else
-                await client.sendAlbum(m.chat, result.images.map(imgUrl, idx => ({
-                    media: imgUrl,
-                    caption: idx === 0 ? caption : ""
-                })), m);
-            return;
+        const videos = result.media.filter(m => m.type === "video");
+        const images = result.media.filter(m => m.type === "image");
+
+        if (images.length) {
+            if (images.length === 1) return await client.sendMedia(m.chat, images[0].url, caption, m);
+            return await client.sendAlbum(m.chat, images.map((img, idx) => ({
+                media: img.url,
+                caption: idx === 0 ? caption : ""
+            })), m);
         }
 
-        if (result.play) return await client.sendMedia(m.chat, result.play, caption, m);
+        const picked = videos.find(v => v.quality === "Normal") || videos[0];
+        if (picked?.url) return await client.sendMedia(m.chat, picked.url, caption, m);
 
         await m.reply("Media tidak ditemukan.");
     }

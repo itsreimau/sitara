@@ -5,6 +5,6 @@ export default {
     run: async ({
         m
     }) => {
-        await m.reply("https://github.com/itsreimau/nirwabot");
+        await m.reply("https://github.com/itsreimau/sitara");
     }
 };

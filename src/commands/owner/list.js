@@ -37,7 +37,7 @@ export default [{
         const groups = allGroups.filter(g => !g.announce && !g.isParentGroup && !g.defaultSubgroup);
         if (!groups.length) return await m.reply("Tidak ada grup yang ditemukan.");
 
-        const text = groups.map(g => `${bold("Nama")}: ${g.subject}\n${bold("ID")}: ${g.jid}`).join("\n\n");
+        const text = groups.map(g => [`${bold("Nama")}: ${g.subject}`, `${bold("ID")}: ${g.jid}`].join("\n")).join("\n\n");
         await m.reply(text);
     }
 }, {

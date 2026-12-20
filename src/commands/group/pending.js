@@ -1,5 +1,6 @@
+import { Utilities } from "@itsliaaa/starforge";
 import { inlineCode } from "../../lib/format.js";
-import { getTarget, isSameJid, usage } from "../../lib/helpers.js";
+import { getTarget, usage } from "../../lib/helpers.js";
 
 function createPendingCommand({
     name,
@@ -38,10 +39,12 @@ function createPendingCommand({
                     prefix,
                     command,
                     example: "6281234567891",
-                    notes: [`Ketik ${inlineCode(`${prefix}${command} all`)} ${allNote}`],
+                    notes: [
+                        `Ketik ${inlineCode(`${prefix + command} all`)} ${allNote}`
+                    ]
                 });
 
-            const match = pendings.find(p => isSameJid(p.jid, target.id));
+            const match = pendings.find(p => Utilities.isSameUserJid(p.jid, target.id));
             if (!match) return await m.reply("Tidak ada di daftar pending.");
 
             await client.group[method](m.chat, [match.jid]);

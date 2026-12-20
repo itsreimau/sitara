@@ -1,5 +1,4 @@
-import { request } from "../../lib/api.js";
-import { downloadMedia, requireMedia } from "../../lib/helpers.js";
+import { convertMedia } from "../../lib/helpers.js";
 
 export default {
     name: "toaudio",
@@ -11,25 +10,15 @@ export default {
         prefix,
         command
     }) => {
-        const media = await requireMedia(m, ["video"], {
+        const resultUrl = await convertMedia(client, m, "mp3", {
             prefix,
             command
         });
-        if (!media) return;
+        if (!resultUrl) return;
 
-        const buffer = await downloadMedia(m);
-        if (!buffer) return await m.reply("Gagal mengunduh video.");
-
-        const res = await request.post("https://nekochii-converter.hf.space/mp4tomp3", {
-            file: buffer.toString("base64"),
-            json: true
-        });
-        const audioUrl = res.data?.result;
-        if (!audioUrl) return await m.reply("Konversi audio gagal.");
-
-        await client.sendMedia(m.chat, audioUrl, "", m, {
+        await client.sendMedia(m.chat, resultUrl, "", m, {
             audio: true,
-            mimetype: "audio/mpeg"
+            mimetype: "audio/mpeg",
         });
     }
 };

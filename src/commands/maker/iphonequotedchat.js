@@ -1,4 +1,4 @@
-import { createUrl } from "../../lib/api.js";
+import { nexray } from "../../lib/request.js";
 import { requireText } from "../../lib/helpers.js";
 
 export default {
@@ -20,9 +20,9 @@ export default {
 
         if (input.length > 1000) return await m.reply("Maksimal 1000 karakter.");
 
-        const resultUrl = createUrl("nexray", "/maker/iqc", {
+        const result = await nexray("/maker/iqc", {
             text: input
         });
-        await client.sendMedia(m.chat, resultUrl, "", m);
+        await client.sendMedia(m.chat, result, "", m);
     }
 };

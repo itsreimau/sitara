@@ -1,5 +1,5 @@
-import { createUrl } from "../../lib/api.js";
-import { requireText } from "../../lib/helpers.js";
+import { nexray } from "../../lib/request.js";
+import { requireMedia, requireText, uploadMedia } from "../../lib/helpers.js";
 
 export default {
     name: "stickermeme",
@@ -32,13 +32,13 @@ export default {
         const uploadUrl = await uploadMedia(client, m);
         if (!uploadUrl) return await m.reply("Gagal mengunggah media.");
 
-        const resultUrl = createUrl("nexray", "/maker/smeme", {
+        const result = await nexray("/maker/smeme", {
             text_atas: top,
             text_bawah: bottom,
             background: uploadUrl
         });
 
-        await client.sendSticker(m.chat, resultUrl, m, {
+        await client.sendSticker(m.chat, result, m, {
             name: config.stickerPack,
             publisher: config.stickerAuthor
         });

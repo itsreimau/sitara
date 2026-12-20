@@ -12,7 +12,7 @@ import { formatDuration } from "./lib/format.js";
 import { syncOwnerLids } from "./lib/helpers.js";
 
 const config = {
-    botName: process.env.BOT_NAME || "NirWABot",
+    botName: process.env.BOT_NAME || "Sitara",
     ownerName: process.env.OWNER_NAME || "Owner",
     ownerJids: (process.env.OWNER_JIDS || "").split(",").map(s => s.trim()).filter(Boolean),
     botPhone: (process.env.BOT_PHONE || "").replace(/\D/g, ""),

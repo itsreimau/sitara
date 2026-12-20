@@ -27,7 +27,9 @@ function createRoleCommand({
                     prefix,
                     command,
                     example: "@6281234567891",
-                    notes: ["Balas/quote pesan target atau tag target."],
+                    notes: [
+                        "Balas/quote pesan target atau tag target."
+                    ]
                 });
 
             if (isGroupOwner(metadata, target.id)) return await m.reply("Dia owner grup.");

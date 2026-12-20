@@ -1,6 +1,6 @@
-import { createUrl, request } from "../../lib/api.js";
+import { Scraper, Utilities } from "@itsliaaa/starforge";
 import { bold } from "../../lib/format.js";
-import { isValidUrl, requireText } from "../../lib/helpers.js";
+import { requireText } from "../../lib/helpers.js";
 
 export default {
     name: "youtubesearch",
@@ -20,7 +20,7 @@ export default {
         });
         if (!input) return;
 
-        if (isValidUrl(input))
+        if (Utilities.isURL(input))
             return await client.sendInteractive(m.chat, [{
                 text: "Download Audio",
                 id: `${prefix}youtubeaudio ${input}`
@@ -31,18 +31,14 @@ export default {
                 text: "Terdeteksi URL YouTube, pilih format unduhan."
             }).catch(async () => await m.reply(`Gunakan ${prefix}youtubeaudio ${input} atau ${prefix}youtubevideo ${input}`));
 
-        const apiUrl = createUrl("zellrayy", "/search/youtube", {
-            q: input
-        });
-        const res = await request.get(apiUrl);
-        const result = res.data?.result;
+        const result = await Scraper.ytsearch(input);
         if (!Array.isArray(result) || !result.length) return await m.reply("Hasil tidak ditemukan.");
 
-        const out = result.map(item =>
-            `${bold("Judul")}: ${item.title}\n` +
-            `${bold("Channel")}: ${item.channel?.name || "Unknown"}\n` +
-            `${bold("URL")}: ${item.url}`
-        ).join("\n\n");
+        const out = result.map(item => [
+            `${bold("Judul")}: ${item.title}`,
+            `${bold("Channel")}: ${item.channel}`,
+            `${bold("URL")}: ${item.link}`
+        ].join("\n")).join("\n\n");
         await m.reply(out);
     }
 };

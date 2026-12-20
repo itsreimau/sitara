@@ -7,10 +7,6 @@ export const monospace = (text) => `\`\`\`${text}\`\`\``;
 export const quote = (text) => `> ${text}`;
 export const strikethrough = (text) => `~${text}~`;
 
-export function ucwords(text) {
-    return text ? String(text).toLowerCase().replace(/\b\w/g, (t) => t.toUpperCase()) : "";
-}
-
 export function formatDuration(ms, requestedParts = null) {
     if (!ms || ms <= 0) return "0 detik";
 
@@ -59,5 +55,5 @@ export function formatDuration(ms, requestedParts = null) {
 export function formatSize(bytes, perSecond = false) {
     const suffix = perSecond ? "/s" : "";
     if (!bytes || bytes <= 0) return `0 B${suffix}`;
-    return `${Utilities.formatSize(bytes)}${suffix}`;
+    return Utilities.formatSize(bytes) + suffix;
 }

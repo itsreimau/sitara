@@ -1,4 +1,5 @@
-import { detectMedia, downloadMedia, isValidUrl, usage } from "../../lib/helpers.js";
+import { Utilities } from "@itsliaaa/starforge";
+import { detectMedia, downloadMedia, usage } from "../../lib/helpers.js";
 
 export default {
     name: "sticker",
@@ -36,7 +37,7 @@ export default {
             if (tok === "-a" || tok === "--audio") {
                 audioFlag = true;
                 const next = tokens[i + 1];
-                if (next && isValidUrl(next)) {
+                if (next && Utilities.isURL(next)) {
                     audioUrl = next;
                     i++;
                 }

@@ -1,29 +1,18 @@
 import { Scraper, Utilities } from "@itsliaaa/starforge";
 import { Jimp } from "jimp";
 import { parseArgs } from "node:util";
-import { request } from "./api.js";
+import { requestRaw } from "./request.js";
 import * as format from "./format.js";
 
 export function getJidUser(jid) {
     if (!jid) return "";
-    return String(jid).split("@")[0].split(":")[0];
-}
-
-export function isSameJid(a, b) {
-    if (!a || !b) return false;
-    if (Utilities.isSameUserJid(a, b)) return true;
-    return getJidUser(a) === getJidUser(b) && a.split("@")[1] === b.split("@")[1];
+    return Utilities.parseJidAddress(jid).user;
 }
 
 export function extractUrl(text) {
     if (!text || typeof text !== "string") return null;
     const match = text.match(/https?:\/\/[^\s<>"{}|\\^`[\]]+/i);
     return match ? match[0] : null;
-}
-
-export function isValidUrl(url) {
-    if (typeof url !== "string" || !url.trim()) return false;
-    return Utilities.isURL(url) || /^https?:\/\/[^\s]+$/i.test(url.trim());
 }
 
 export function parseFlag(text, rules = {}) {
@@ -155,7 +144,7 @@ export async function usage(m, {
     const typeText = joinList(types.map(t => typeLabels[t] || t));
 
     const lines = [`${actionText} ${typeText}.`];
-    if (example && command) lines.push(`Contoh: ${format.inlineCode(`${prefix}${command} ${example}`)}`);
+    if (example && command) lines.push(`Contoh: ${format.inlineCode(`${prefix + command} ${example}`)}`);
     if (Array.isArray(notes) && notes.length) {
         lines.push("Catatan:");
         for (const note of notes) lines.push(`- ${note}`);
@@ -209,7 +198,7 @@ export async function requireUrl(m, rawUrl, example, {
         });
         return null;
     }
-    if (!isValidUrl(candidate)) {
+    if (!Utilities.isURL(candidate)) {
         await m.reply("URL tidak valid.");
         return null;
     }
@@ -271,25 +260,78 @@ export async function uploadMedia(client, m, sources = ["primary", "quoted"]) {
     return null;
 }
 
-export async function convertWebp(client, m, target, {
+export async function convertMedia(client, m, target, {
     prefix,
-    command
+    command,
+    sources = ["quoted", "direct"],
+    expectedTypes,
 } = {}) {
-    if (!(await requireMedia(m, ["sticker"], {
-            prefix,
-            command,
-            sources: ["quoted"]
-        }))) return null;
-    const buffer = await downloadMedia(m, ["quoted"]);
-    if (!buffer) {
-        await m.reply("Gagal mengunduh stiker.");
+    const convertEndpoints = {
+        png: {
+            endpoint: "/webp2png",
+            type: "sticker"
+        },
+        gif: {
+            endpoint: "/webp2gif",
+            type: "sticker"
+        },
+        mp4: {
+            endpoint: "/webp2mp4",
+            type: "sticker"
+        },
+        mp3: {
+            endpoint: "/mp4tomp3",
+            type: "video"
+        },
+        wav: {
+            endpoint: "/mp4towav",
+            type: "video"
+        },
+        pdf: {
+            endpoint: "/topdf",
+            type: "any"
+        }
+    };
+
+    const cfg = convertEndpoints[target];
+    if (!cfg) {
+        await m.reply(`Target konversi tidak didukung: ${target}`);
         return null;
     }
-    const res = await request.post(`https://nekochii-converter.hf.space/webp2${target}`, {
-        file: buffer.toString("base64"),
-        json: true
+
+    const types = expectedTypes ?? (cfg.type === "any" ? ["image", "video", "sticker", "document"] : [cfg.type]);
+
+    const media = await requireMedia(m, types, {
+        prefix,
+        command,
+        sources
     });
-    const result = res?.data?.result;
+    if (!media) return null;
+
+    const buffer = await downloadMedia(m, sources);
+    if (!buffer) {
+        await m.reply("Gagal mengunduh media.");
+        return null;
+    }
+
+    let res;
+    try {
+        res = await requestRaw(`https://nekochii-converter.hf.space${cfg.endpoint}`, {
+            method: "POST",
+            body: JSON.stringify({
+                file: buffer.toString("base64"),
+                json: true
+            }),
+            headers: {
+                "Content-Type": "application/json"
+            }
+        });
+    } catch (err) {
+        await m.reply("Server konversi error / tidak merespon.");
+        return null;
+    }
+
+    const result = res?.data?.result ?? res?.data?.url;
     if (!result) {
         await m.reply("Konversi gagal.");
         return null;
@@ -300,7 +342,7 @@ export async function convertWebp(client, m, target, {
 export function isOwner(jid, ownerJids = [], fromMe = false) {
     if (fromMe) return true;
     if (!jid) return false;
-    return ownerJids.some(owner => isSameJid(owner, jid));
+    return ownerJids.some(owner => Utilities.isSameUserJid(owner, jid));
 }
 
 export async function syncOwnerLids(client, ownerJids = []) {
@@ -315,7 +357,7 @@ export async function syncOwnerLids(client, ownerJids = []) {
 
 export function isGroupParticipantMatch(participant, jid) {
     if (!participant || !jid) return false;
-    return [participant.jid, participant.lid, participant.phoneNumber].some(id => id && isSameJid(id, jid));
+    return [participant.jid, participant.lid, participant.phoneNumber].some(id => id && Utilities.isSameUserJid(id, jid));
 }
 
 export function isGroupAdmin(metadata, jid) {
@@ -427,11 +469,6 @@ export function applyBotTemplate(template, {
     });
 }
 
-export function getRandomElement(arr) {
-    if (!Array.isArray(arr) || !arr.length) return null;
-    return arr[Math.floor(Math.random() * arr.length)];
-}
-
 export function calculateDelays(totalTargets) {
     if (!totalTargets || totalTargets <= 0)
         return {
@@ -508,7 +545,7 @@ export async function handleSetText(m, {
             command,
             example,
             notes: [
-                `Ketik ${format.inlineCode(`${prefix}${command} list`)} untuk daftar`,
+                `Ketik ${format.inlineCode(`${prefix + command} list`)} untuk daftar`,
                 `Gunakan ${format.inlineCode("delete")} untuk menghapus`
             ]
         });

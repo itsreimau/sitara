@@ -1,4 +1,4 @@
-import { createUrl, request } from "../../lib/api.js";
+import { zellrayy } from "../../lib/request.js";
 import { bold } from "../../lib/format.js";
 import { requireUrl } from "../../lib/helpers.js";
 
@@ -19,11 +19,10 @@ export default {
         });
         if (!url) return;
 
-        const apiUrl = createUrl("zellrayy", "/tools/ssweb", {
+        const res = await zellrayy("/tools/ssweb", {
             url
         });
-        const res = await request.get(apiUrl);
-        const screenshotUrl = res.data?.result?.screenshot_url;
+        const screenshotUrl = res?.result?.screenshot_url;
         if (!screenshotUrl) return await m.reply("Gagal mengambil screenshot.");
 
         await client.sendMedia(m.chat, screenshotUrl, `${bold("URL")}: ${url}`, m);

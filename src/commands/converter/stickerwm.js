@@ -19,7 +19,7 @@ export default {
                 command,
                 actions: ["send", "reply"],
                 types: ["text", "sticker"],
-                example: "stiker saya|nirwabot"
+                example: "stiker saya|sitara"
             });
 
         const media = await requireMedia(m, ["sticker"], {

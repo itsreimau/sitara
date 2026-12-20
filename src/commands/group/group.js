@@ -32,7 +32,9 @@ export default {
             prefix,
             command,
             allowQuoted: false,
-            notes: [`Ketik ${inlineCode(`${prefix}${command} list`)} untuk daftar`]
+            notes: [
+                `Ketik ${inlineCode(`${prefix + command} list`)} untuk daftar`
+            ]
         });
         if (!input) return;
 

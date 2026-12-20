@@ -1,4 +1,5 @@
-import { getRandomElement, handleSetText } from "../../lib/helpers.js";
+import { Utilities } from "@itsliaaa/starforge";
+import { handleSetText } from "../../lib/helpers.js";
 
 const validKeys = ["donate", "price", "qris"];
 
@@ -26,7 +27,7 @@ export default {
             validKeys: validKeys,
             prefix,
             command,
-            example: getRandomElement(["qris https://files.catbox.moe/es2p23.jpeg", "qris delete"]),
+            example: Utilities.randomValue(["qris https://files.catbox.moe/es2p23.jpeg", "qris delete"]),
             listText: listText,
             onSave: () => db.save()
         });

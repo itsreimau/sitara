@@ -1,4 +1,4 @@
-import { createUrl, request } from "../../lib/api.js";
+import { faaa } from "../../lib/request.js";
 import { requireMedia, uploadMedia } from "../../lib/helpers.js";
 
 export default {
@@ -20,11 +20,10 @@ export default {
         const uploadUrl = await uploadMedia(client, m);
         if (!uploadUrl) return await m.reply("Gagal mengunggah gambar.");
 
-        const apiUrl = createUrl("faaa", "/faa/qr-detect", {
+        const res = await faaa("/faa/qr-detect", {
             url: uploadUrl
         });
-        const res = await request.get(apiUrl);
-        const result = res.data?.result;
+        const result = res?.result;
         await m.reply(result || "QR Code tidak terdeteksi.");
     }
 };

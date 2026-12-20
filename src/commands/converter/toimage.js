@@ -1,4 +1,4 @@
-import { convertWebp } from "../../lib/helpers.js";
+import { convertMedia } from "../../lib/helpers.js";
 
 export default {
     name: "toimage",
@@ -10,7 +10,7 @@ export default {
         prefix,
         command
     }) => {
-        const resultUrl = await convertWebp(client, m, "png", {
+        const resultUrl = await convertMedia(client, m, "png", {
             prefix,
             command
         });

@@ -1,4 +1,4 @@
-import { listApis, request } from "../../lib/api.js";
+import { requestRaw, listApis } from "../../lib/request.js";
 
 export default {
     name: "checkapis",
@@ -13,7 +13,7 @@ export default {
         const apis = Object.values(listApis());
         const results = await Promise.all(apis.map(async (api) => {
             try {
-                const res = await request.get(api.baseURL, {
+                const res = await requestRaw(api.baseURL, {
                     timeout: 5000,
                     allowErrorStatus: true
                 });

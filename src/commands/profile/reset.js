@@ -24,12 +24,12 @@ export default {
 
         await client.sendInteractive(m.chat, [{
             text: "Ya",
-            id: `${prefix}${command} y`
+            id: `${prefix + command} y`
         }, {
             text: "Tidak",
-            id: `${prefix}${command} n`
+            id: `${prefix + command} n`
         }], m, {
             text: "Reset data profil Anda? Data akan hilang permanen."
-        }).catch(async () => await m.reply(`Reset data profil Anda? Ketik ${prefix}${command} y untuk lanjut.`));
+        }).catch(async () => await m.reply(`Reset data profil Anda? Ketik ${prefix + command} y untuk lanjut.`));
     }
 };

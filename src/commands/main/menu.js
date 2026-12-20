@@ -1,4 +1,5 @@
-import { bold, formatDuration, ucwords } from "../../lib/format.js";
+import { Utilities } from "@itsliaaa/starforge";
+import { bold, formatDuration } from "../../lib/format.js";
 import { getJidUser, getUserStatus, isOwner } from "../../lib/helpers.js";
 
 const categories = {
@@ -51,13 +52,13 @@ export default {
             for (const cat of selectedCats) {
                 const list = allCmds.filter(c => c.category === cat);
                 if (!list.length) continue;
-                const lines = list.map(c => `- ${prefix}${c.name}${formatPerms(c.permissions)}`);
-                sections.push(`${bold(categories[cat] || cat)}\n${lines.join("\n")}`);
+                const lines = list.map(c => `- ${prefix + c.name + formatPerms(c.permissions)}`);
+                sections.push([bold(categories[cat] || cat), lines.join("\n")].join("\n"));
             }
 
             if (!sections.length) return await m.reply("Belum ada perintah di kategori ini.");
 
-            const body = `${sections.join("\n\n")}\n\n[G] grup | [O] owner | [P] premium | [PC] private`;
+            const body = [sections.join("\n\n"), "", "[G] grup | [O] owner | [P] premium | [PC] private"].join("\n");
 
             return await client.sendInteractive(m.chat, [{
                 text: "Owner",
@@ -79,7 +80,7 @@ export default {
             `Halo @${getJidUser(senderKey)}, saya ${config.botName}.`,
             "",
             `${bold("Status")}: ${getUserStatus(user, isOwnerUser)}`,
-            `${bold("Mode")}: ${ucwords(db.settings.mode)}`,
+            `${bold("Mode")}: ${Utilities.toTitleCase(db.settings.mode)}`,
             `${bold("Uptime")}: ${formatDuration(Date.now() - config.readyAt)}`,
             `${bold("Database")}: ${Object.keys(db.users).length} user, ${Object.keys(db.groups).length} grup`
         ].join("\n");
@@ -106,7 +107,7 @@ export default {
         }, {
             text: "Donasi",
             id: `${prefix}donate`
-        }, ], m, {
+        }], m, {
             media: config.botThumbnail,
             text: summary,
             footer: config.ownerName

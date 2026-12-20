@@ -1,4 +1,4 @@
-import { createUrl, request } from "../../lib/api.js";
+import { omegatech } from "../../lib/request.js";
 import { requireUrl } from "../../lib/helpers.js";
 
 export default {
@@ -20,11 +20,10 @@ export default {
         });
         if (!url) return;
 
-        const apiUrl = createUrl("omegatech", "/api/tools/all-bypass", {
+        const res = await omegatech("/api/tools/all-bypass", {
             url
         });
-        const res = await request.get(apiUrl);
-        const result = res.data?.result;
+        const result = res?.result;
         await m.reply(result || "Link tidak dapat dibypass.");
     }
 };

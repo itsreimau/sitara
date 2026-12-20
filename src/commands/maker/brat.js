@@ -1,4 +1,4 @@
-import { createUrl } from "../../lib/api.js";
+import { zellrayy } from "../../lib/request.js";
 import { requireText } from "../../lib/helpers.js";
 
 function createBratCommand({
@@ -26,10 +26,10 @@ function createBratCommand({
 
             if (input.length > 1000) return await m.reply("Maksimal 1000 karakter.");
 
-            const resultUrl = createUrl("zellrayy", endpoint, {
+            const result = await zellrayy(endpoint, {
                 q: input
             });
-            await client.sendSticker(m.chat, resultUrl, m, {
+            await client.sendSticker(m.chat, result, m, {
                 name: config.stickerPack,
                 publisher: config.stickerAuthor
             });

@@ -9,7 +9,7 @@ async function editStatus(client, m, sent, text) {
         editKey: {
             id: sent.id,
             participant: m.isGroup ? creds?.meLid || creds?.meJid : undefined
-        },
+        }
     }).catch(() => {});
 }
 

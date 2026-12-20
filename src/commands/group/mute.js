@@ -1,5 +1,6 @@
+import { Utilities } from "@itsliaaa/starforge";
 import { inlineCode } from "../../lib/format.js";
-import { getTarget, isGroupOwner, isSameJid, parseDaysDuration, usage } from "../../lib/helpers.js";
+import { getTarget, isGroupOwner, parseDaysDuration, usage } from "../../lib/helpers.js";
 
 function createMuteCommand({
     name,
@@ -45,12 +46,12 @@ function createMuteCommand({
                     example: isMute ? "@6281234567891 7" : "@6281234567891",
                     notes: [
                         "Balas/quote pesan target atau tag target.",
-                        `Ketik ${inlineCode(`${prefix}${command} bot`)} untuk ${actionLabel} bot.`,
+                        `Ketik ${inlineCode(`${prefix + command} bot`)} untuk ${actionLabel} bot.`
                     ]
                 });
 
             const creds = client.getCredentials?.();
-            if (isSameJid(target.id, creds?.meLid) || isSameJid(target.id, creds?.meJid)) return await m.reply(`Ketik ${inlineCode(`${prefix}${command} bot`)} untuk ${actionLabel} bot.`);
+            if (Utilities.isSameUserJid(target.id, creds?.meLid) || Utilities.isSameUserJid(target.id, creds?.meJid)) return await m.reply(`Ketik ${inlineCode(`${prefix + command} bot`)} untuk ${actionLabel} bot.`);
 
             if (isGroupOwner(metadata, target.id)) return await m.reply("Tidak bisa memproses owner grup.");
 
@@ -62,7 +63,7 @@ function createMuteCommand({
                     days
                 } = parseDaysDuration(durationArg);
                 if (!valid) return await m.reply("Durasi mute harus lebih dari 0 hari.");
-                if (group.mute.some(item => isSameJid(item.id, target.id))) return await m.reply("Pengguna sudah di-mute.");
+                if (group.mute.some(item => Utilities.isSameUserJid(item.id, target.id))) return await m.reply("Pengguna sudah di-mute.");
                 group.mute.push({
                     id: target.id,
                     expiration: days ? Date.now() + days * 24 * 60 * 60 * 1000 : null,
@@ -71,7 +72,7 @@ function createMuteCommand({
                 return await m.reply(days ? `Di-mute selama ${days} hari.` : "Di-mute permanen.");
             }
 
-            const index = group.mute.findIndex(item => isSameJid(item.id, target.id));
+            const index = group.mute.findIndex(item => Utilities.isSameUserJid(item.id, target.id));
             if (index === -1) return await m.reply("Pengguna tidak ada di daftar mute.");
 
             group.mute.splice(index, 1);

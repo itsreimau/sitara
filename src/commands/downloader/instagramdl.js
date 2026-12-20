@@ -1,4 +1,4 @@
-import { createUrl, request } from "../../lib/api.js";
+import { Scraper } from "@itsliaaa/starforge";
 import { bold } from "../../lib/format.js";
 import { requireUrl } from "../../lib/helpers.js";
 
@@ -19,14 +19,10 @@ export default {
         });
         if (!url) return;
 
-        const apiUrl = createUrl("zellrayy", "/download/instagram", {
-            url
-        });
-        const res = await request.get(apiUrl);
-        const items = res.data?.result?.media;
+        const items = await Scraper.instagramdl(url);
         if (!Array.isArray(items) || !items.length) return await m.reply("Media tidak ditemukan.");
 
-        const mediaItems = items.filter(item => item?.url);
+        const mediaItems = items.filter(item => item?.url && item.type !== "thumbnail");
         if (!mediaItems.length) return await m.reply("Media tidak ditemukan.");
 
         const caption = `${bold("URL")}: ${url}`;
@@ -34,7 +30,7 @@ export default {
 
         await client.sendAlbum(m.chat, mediaItems.map((item, index) => ({
             media: item.url,
-            caption: index === 0 ? caption : "",
+            caption: index === 0 ? caption : ""
         })), m);
     }
 };

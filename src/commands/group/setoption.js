@@ -1,4 +1,5 @@
-import { inlineCode, ucwords } from "../../lib/format.js";
+import { Utilities } from "@itsliaaa/starforge";
+import { inlineCode } from "../../lib/format.js";
 import { requireText } from "../../lib/helpers.js";
 
 const options = {
@@ -37,8 +38,8 @@ export default {
             command,
             allowQuoted: false,
             notes: [
-                `Ketik ${inlineCode(`${prefix}${command} list`)} untuk daftar`,
-                `Ketik ${inlineCode(`${prefix}${command} status`)} untuk status`
+                `Ketik ${inlineCode(`${prefix + command} list`)} untuk daftar`,
+                `Ketik ${inlineCode(`${prefix + command} status`)} untuk status`
             ]
         });
         if (!input) return;
@@ -53,7 +54,7 @@ export default {
         }
 
         if (normalized === "status") {
-            const status = Object.keys(options).map(opt => `- ${ucwords(opt)}: ${group.options[opt] ? "Aktif" : "Nonaktif"}`);
+            const status = Object.keys(options).map(opt => `- ${Utilities.toTitleCase(opt)}: ${group.options[opt] ? "Aktif" : "Nonaktif"}`);
             return await m.reply(status.join("\n"));
         }
 

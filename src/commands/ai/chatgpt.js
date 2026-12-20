@@ -1,4 +1,4 @@
-import { createUrl, request } from "../../lib/api.js";
+import { omegatech } from "../../lib/request.js";
 import { inlineCode } from "../../lib/format.js";
 import { requireText } from "../../lib/helpers.js";
 
@@ -17,7 +17,9 @@ export default {
         const input = await requireText(m, text, "apa itu evangelion?", {
             prefix,
             command,
-            notes: [`Ketik ${inlineCode(`${prefix}${command} reset`)} untuk reset riwayat`]
+            notes: [
+                `Ketik ${inlineCode(`${prefix + command} reset`)} untuk reset riwayat`
+            ]
         });
         if (!input) return;
 
@@ -32,22 +34,19 @@ export default {
         }
 
         const existing = Array.isArray(user.aiSession.chatgpt) ? user.aiSession.chatgpt : [];
-        const apiUrl = createUrl("omegatech", "/api/ai/chatgpt-v2", {
+        const result = await omegatech("/api/ai/chatgpt-v2", {
             action: "chat",
             message: input,
             chatId: existing[0] || "",
             sessionId: existing[1] || ""
         });
-
-        const res = await request.get(apiUrl);
-        const result = res.data?.data;
-        if (!result?.reply) return await m.reply("Tidak ditemukan.");
+        if (!result?.data?.reply) return await m.reply("Tidak ditemukan.");
 
         if (!existing.length && result.chatId && result.sessionId) {
             user.aiSession.chatgpt = [result.chatId, result.sessionId];
             db.save();
         }
 
-        await client.sendRich(m.chat, result.reply.m);
+        await client.sendRich(m.chat, result.reply, m);
     }
 };

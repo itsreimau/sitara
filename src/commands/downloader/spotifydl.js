@@ -1,4 +1,4 @@
-import { createUrl, request } from "../../lib/api.js";
+import { nexray } from "../../lib/request.js";
 import { parseFlag, replyMedia, requireUrl } from "../../lib/helpers.js";
 
 export default {
@@ -29,11 +29,10 @@ export default {
         });
         if (!url) return;
 
-        const apiUrl = createUrl("nexray", "/downloader/spotify", {
+        const res = await nexray("/downloader/spotify", {
             url
         });
-        const res = await request.get(apiUrl);
-        const result = res.data?.result;
+        const result = res?.result;
         if (!result?.url) return await m.reply("Tidak ditemukan.");
 
         await replyMedia(client, m, {

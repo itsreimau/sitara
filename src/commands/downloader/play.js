@@ -1,4 +1,5 @@
-import { createUrl, request } from "../../lib/api.js";
+import { Scraper } from "@itsliaaa/starforge";
+import { nexray, zellrayy } from "../../lib/request.js";
 import { bold } from "../../lib/format.js";
 import { parseFlag, requireText } from "../../lib/helpers.js";
 
@@ -39,28 +40,38 @@ export default {
         const searchIndex = Math.max(0, Number(flag.index) || 0);
         const isSpotify = String(flag.source || "youtube").toLowerCase() === "spotify";
 
-        const searchApiUrl = createUrl("zellrayy", isSpotify ? "/search/spotify" : "/search/youtube", {
-            q: input
-        });
-        const searchRes = await request.get(searchApiUrl);
-        const searchResult = searchRes.data?.result?.[searchIndex];
-        const trackUrl = isSpotify ? searchResult?.spotifyUrl : searchResult?.url;
+        let trackUrl, title, artist;
+
+        if (isSpotify) {
+            const searchRes = await zellrayy("/search/spotify", {
+                q: input
+            });
+            const searchResult = searchRes?.result?.[searchIndex];
+
+            trackUrl = searchResult?.spotifyUrl;
+            title = searchResult?.title;
+            artist = searchResult?.artist;
+        } else {
+            const results = await Scraper.ytsearch(input);
+            const searchResult = Array.isArray(results) ? results[searchIndex] : null;
+
+            trackUrl = searchResult?.link;
+            title = searchResult?.title;
+            artist = searchResult?.channel;
+        }
 
         if (!trackUrl) return await m.reply("Tidak ditemukan.");
 
-        await m.reply(
-            [
-                `${bold("Judul")}: ${searchResult.title}`,
-                `${bold("Artis")}: ${isSpotify ? searchResult.artist : searchResult.channel?.name || "Unknown"}`
-                `${bold("URL")}: ${trackUrl}`
-            ].join("\n")
-        );
+        await m.reply([
+            `${bold("Judul")}: ${title}`,
+            `${bold("Artis")}: ${artist}`,
+            `${bold("URL")}: ${trackUrl}`
+        ].join("\n"));
 
-        const downloadApiUrl = createUrl("nexray", isSpotify ? "/downloader/spotify" : "/downloader/ytmp3", {
+        const dlRes = await nexray(isSpotify ? "/downloader/spotify" : "/downloader/ytmp3", {
             url: trackUrl
         });
-        const dlRes = await request.get(downloadApiUrl);
-        const downloadUrl = dlRes.data?.result?.url;
+        const downloadUrl = dlRes?.result?.url;
         if (!downloadUrl) return await m.reply("Audio gagal diunduh.");
 
         await client.sendMedia(m.chat, downloadUrl, "", m, {

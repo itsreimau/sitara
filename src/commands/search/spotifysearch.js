@@ -1,6 +1,7 @@
-import { createUrl, request } from "../../lib/api.js";
+import { Utilities } from "@itsliaaa/starforge";
+import { zellrayy } from "../../lib/request.js";
 import { bold } from "../../lib/format.js";
-import { isValidUrl, requireText } from "../../lib/helpers.js";
+import { requireText } from "../../lib/helpers.js";
 
 export default {
     name: "spotifysearch",
@@ -20,7 +21,7 @@ export default {
         });
         if (!input) return;
 
-        if (isValidUrl(input))
+        if (Utilities.isURL(input))
             return await client.sendInteractive(m.chat, [{
                 text: "Download",
                 id: `${prefix}spotifydl ${input}`
@@ -28,18 +29,17 @@ export default {
                 text: "Terdeteksi URL Spotify, klik tombol di bawah untuk mengunduh.",
             }).catch(async () => await m.reply(`Gunakan ${prefix}spotifydl ${input}`));
 
-        const apiUrl = createUrl("zellrayy", "/search/spotify", {
+        const res = await zellrayy("/search/spotify", {
             q: input
         });
-        const res = await request.get(apiUrl);
-        const result = res.data?.result;
+        const result = res?.result;
         if (!Array.isArray(result) || !result.length) return await m.reply("Hasil tidak ditemukan.");
 
-        const out = result.map(item =>
-            `${bold("Judul")}: ${item.title}\n` +
-            `${bold("Artis")}: ${item.artist}\n` +
+        const out = result.map(item => [
+            `${bold("Judul")}: ${item.title}`,
+            `${bold("Artis")}: ${item.artist}`,
             `${bold("URL")}: ${item.spotifyUrl}`
-        ).join("\n\n");
+        ].join("\n")).join("\n\n");
         await m.reply(out);
     }
 };

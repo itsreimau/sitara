@@ -1,4 +1,4 @@
-import { createUrl, request } from "../../lib/api.js";
+import { zellrayy } from "../../lib/request.js";
 import { bold } from "../../lib/format.js";
 import { requireUrl } from "../../lib/helpers.js";
 
@@ -19,12 +19,10 @@ export default {
         });
         if (!url) return;
 
-        const apiUrl = createUrl("zellrayy", "/download/facebook", {
+        const result = await zellrayy("/download/facebook", {
             url
         });
-        const res = await request.get(apiUrl);
-        const mediaUrl = res.data?.result?.sd || res.data?.result?.hd;
-        if (!mediaUrl) return await m.reply("Media tidak ditemukan.");
+        const mediaUrl = result?.result?.sd || result?.result?.hd;
 
         await client.sendMedia(m.chat, mediaUrl, `${bold("URL")}: ${url}`, m);
     }

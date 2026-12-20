@@ -9,7 +9,7 @@ async function editStatus(client, m, sent, text) {
         editKey: {
             id: sent.id,
             participant: m.isGroup ? creds?.meLid || creds?.meJid : undefined
-        },
+        }
     }).catch(() => {});
 }
 
@@ -68,7 +68,9 @@ export default [{
         const input = await requireText(m, text, "halo, dunia!", {
             prefix,
             command,
-            notes: [`Ketik ${inlineCode(`${prefix}${command} blacklist`)} untuk toggle blacklist grup`]
+            notes: [
+                `Ketik ${inlineCode(`${prefix + command} blacklist`)} untuk toggle blacklist grup`
+            ]
         });
         if (!input) return;
 
@@ -127,7 +129,9 @@ export default [{
                 prefix,
                 command,
                 example: "halo, dunia!",
-                notes: [`Ketik ${inlineCode(`${prefix}${command} blacklist`)} untuk toggle blacklist grup`]
+                notes: [
+                    `Ketik ${inlineCode(`${prefix + command} blacklist`)} untuk toggle blacklist grup`
+                ]
             });
 
         if (args[0]?.toLowerCase() === "blacklist") return await handleBlacklist(m, db);

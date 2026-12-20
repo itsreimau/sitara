@@ -1,4 +1,5 @@
-import { getJidUser, getTimeInfo, isSameJid } from "../../lib/helpers.js";
+import { Utilities } from "@itsliaaa/starforge";
+import { getJidUser, getTimeInfo } from "../../lib/helpers.js";
 
 function createTopCommand(name, aliases, sortDirection) {
     return {
@@ -37,7 +38,7 @@ function createTopCommand(name, aliases, sortDirection) {
                 dirty = true;
             }
 
-            const filtered = members.filter(member => memberIds.some(id => isSameJid(id, member.id)));
+            const filtered = members.filter(member => memberIds.some(id => Utilities.isSameUserJid(id, member.id)));
             if (filtered.length !== members.length) {
                 members = filtered;
                 dirty = true;
@@ -51,13 +52,13 @@ function createTopCommand(name, aliases, sortDirection) {
             const creds = client.getCredentials?.();
             const senderKey = m.senderLid || m.sender;
 
-            const ranked = members.filter(member => !isSameJid(member.id, creds?.meLid) && !isSameJid(member.id, creds?.meJid)).sort((a, b) => (sortDirection === "asc" ? a.sent - b.sent : b.sent - a.sent)).slice(0, 10);
+            const ranked = members.filter(member => !Utilities.isSameUserJid(member.id, creds?.meLid) && !Utilities.isSameUserJid(member.id, creds?.meJid)).sort((a, b) => (sortDirection === "asc" ? a.sent - b.sent : b.sent - a.sent)).slice(0, 10);
 
             if (!ranked.length) return await m.reply("Belum ada data aktivitas.");
 
             const mentions = [];
             const lines = ranked.map((member, idx) => {
-                const isSelf = isSameJid(member.id, senderKey);
+                const isSelf = Utilities.isSameUserJid(member.id, senderKey);
                 let displayName = member.pushName || getJidUser(member.id);
                 if (isSelf) {
                     displayName = `@${getJidUser(member.id)}`;

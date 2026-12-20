@@ -2,7 +2,9 @@ import { getTarget, parseDaysDuration, parseFlag, usage } from "../../lib/helper
 
 const usageOpts = {
     example: "@6281234567891 30 -s",
-    notes: ["Balas/quote pesan target."],
+    notes: [
+        "Balas/quote pesan target."
+    ],
     flags: {
         "-s": "Diam, tanpa notifikasi"
     }

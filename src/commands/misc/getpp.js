@@ -18,7 +18,9 @@ export default {
                 prefix,
                 command,
                 example: "@6281234567891",
-                notes: ["Balas/quote pesan target."],
+                notes: [
+                    "Balas/quote pesan target."
+                ]
             });
 
         const res = await client.profile.getProfilePicture(target.id, "image").catch(() => null);

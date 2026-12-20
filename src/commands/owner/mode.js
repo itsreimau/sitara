@@ -29,12 +29,14 @@ export default {
             prefix,
             command,
             allowQuoted: false,
-            notes: [`Ketik ${inlineCode(`${prefix}${command} list`)} untuk daftar mode`]
+            notes: [
+                `Ketik ${inlineCode(`${prefix + command} list`)} untuk daftar mode`
+            ]
         });
         if (!input) return;
 
         const mode = input.toLowerCase();
-        if (mode === "list") return await m.reply(`Mode saat ini: ${db.settings.mode}\n\n${listText}`);
+        if (mode === "list") return await m.reply([`Mode saat ini: ${db.settings.mode}\n`, "", listText].join("\n"));
 
         if (!validModes.includes(mode)) return await m.reply(`Mode "${input}" tidak valid.`);
 

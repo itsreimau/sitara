@@ -1,4 +1,4 @@
-import { createUrl, request } from "../../lib/api.js";
+import { nexray } from "../../lib/request.js";
 import { requireUrl } from "../../lib/helpers.js";
 
 function chunkArray(arr, size) {
@@ -28,11 +28,10 @@ export default {
         });
         if (!url) return;
 
-        const apiUrl = createUrl("nexray", "/tools/telegram-sticker", {
+        const res = await nexray("/tools/telegram-sticker", {
             url
         });
-        const res = await request.get(apiUrl);
-        const result = res.data?.result;
+        const result = res?.result;
 
         if (!Array.isArray(result?.sticker) || !result.sticker.length) return await m.reply("Stiker tidak ditemukan.");
 
@@ -45,7 +44,7 @@ export default {
             await client.sendStickerPack(m.chat, chunk.map(s => s.url), m, {
                 name: result.title || "Telegram Stickers",
                 publisher: config.botName,
-                description: `${result.name || "Sticker Pack"}${chunks.length > 1 ? ` (${i + 1}/${chunks.length})` : ""}`,
+                description: (result.name || "Sticker Pack") + (chunks.length > 1 ? ` (${i + 1}/${chunks.length})` : ""),
                 cover: chunk[0].url
             });
         }

@@ -1,4 +1,4 @@
-import { listApis } from "../../lib/api.js";
+import { listApis } from "../../lib/request.js";
 
 export default {
     name: "listapis",

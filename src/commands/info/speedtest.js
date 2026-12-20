@@ -34,12 +34,10 @@ export default {
         const upSec = Math.max(0.001, (performance.now() - u0) / 1000);
         const upBps = upPayload.byteLength / upSec;
 
-        await m.reply(
-            [
-                `${bold("Latency")}: ${formatDuration(latencyMs, ["milidetik"])}`,
-                `${bold("Download")}: ${formatSize(downBps, true)}`,
-                `${bold("Upload")}: ${formatSize(upBps, true)}`
-            ].join("\n")
-        );
+        await m.reply([
+            `${bold("Latency")}: ${formatDuration(latencyMs, ["milidetik"])}`,
+            `${bold("Download")}: ${formatSize(downBps, true)}`,
+            `${bold("Upload")}: ${formatSize(upBps, true)}`
+        ].join("\n"));
     }
 };

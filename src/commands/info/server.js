@@ -14,21 +14,19 @@ export default {
         const usedMem = totalMem - freeMem;
         const cpus = os.cpus();
 
-        await m.reply(
-            [
-                `${bold("OS")}: ${os.type()} (${os.platform()})`,
-                `${bold("Arch")}: ${os.arch()}`,
-                `${bold("Host")}: ${os.hostname()}`,
-                "",
-                `${bold("Memori")}: ${formatSize(usedMem)} / ${formatSize(totalMem)} (Bebas: ${formatSize(freeMem)})`,
-                `${bold("CPU")}: ${cpus[0]?.model || "Unknown"} (${cpus.length} core)`,
-                `${bold("Load")}: ${os.loadavg().map(n => n.toFixed(2)).join(", ")}`,
-                "",
-                `${bold("Node")}: ${process.version}`,
-                `${bold("PID")}: ${process.pid}`,
-                `${bold("Uptime")}: ${formatDuration(Date.now() - config.readyAt)}`,
-                `${bold("Database")}: ${Object.keys(db.users).length} user, ${Object.keys(db.groups).length} grup`
-            ].join("\n")
-        );
+        await m.reply([
+            `${bold("OS")}: ${os.type()} (${os.platform()})`,
+            `${bold("Arch")}: ${os.arch()}`,
+            `${bold("Host")}: ${os.hostname()}`,
+            "",
+            `${bold("Memori")}: ${formatSize(usedMem)} / ${formatSize(totalMem)} (Bebas: ${formatSize(freeMem)})`,
+            `${bold("CPU")}: ${cpus[0]?.model || "Unknown"} (${cpus.length} core)`,
+            `${bold("Load")}: ${os.loadavg().map(n => n.toFixed(2)).join(", ")}`,
+            "",
+            `${bold("Node")}: ${process.version}`,
+            `${bold("PID")}: ${process.pid}`,
+            `${bold("Uptime")}: ${formatDuration(Date.now() - config.readyAt)}`,
+            `${bold("Database")}: ${Object.keys(db.users).length} user, ${Object.keys(db.groups).length} grup`
+        ].join("\n"));
     }
 };

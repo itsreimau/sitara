@@ -23,7 +23,9 @@ export default {
             prefix,
             command,
             allowQuoted: false,
-            notes: [`Gunakan ${inlineCode("leave")} untuk simulasi keluar`]
+            notes: [
+                `Gunakan ${inlineCode("leave")} untuk simulasi keluar`
+            ]
         });
         if (!input) return;
 

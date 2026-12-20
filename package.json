@@ -1,12 +1,12 @@
 {
-  "name": "nirwabot",
+  "name": "sitara",
   "version": "1.0.0",
   "description": "WhatsApp Bot",
   "type": "module",
   "main": "src/index.js",
   "scripts": {
     "start": "node src/index.js",
-    "start:pm2": "pm2 start src/index.js --name nirwabot",
+    "start:pm2": "pm2 start src/index.js --name sitara",
     "dev": "node --watch src/index.js"
   },
   "keywords": [

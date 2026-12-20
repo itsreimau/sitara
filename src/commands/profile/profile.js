@@ -13,6 +13,6 @@ export default {
         const isOwnerUser = isOwner(senderKey, config.ownerJids, m.fromMe);
         const user = db.getUser(senderKey, m.pushName);
         const status = getUserStatus(user, isOwnerUser);
-        await m.reply(`Status: ${status}\nAuto-download: ${user.autodl ? "Aktif" : "Nonaktif"}`);
+        await m.reply([`Status: ${status}`, `Auto-download: ${user.autodl ? "Aktif" : "Nonaktif"}`].join("\n"));
     }
 };

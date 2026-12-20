@@ -1,4 +1,5 @@
-import { getTarget, isGroupOwner, isSameJid, usage } from "../../lib/helpers.js";
+import { Utilities } from "@itsliaaa/starforge";
+import { getTarget, isGroupOwner, usage } from "../../lib/helpers.js";
 
 export default [{
     name: "warning",
@@ -25,17 +26,19 @@ export default [{
                 prefix,
                 command,
                 example: "@6281234567891",
-                notes: ["Balas/quote pesan target atau tag target."],
+                notes: [
+                    "Balas/quote pesan target atau tag target."
+                ]
             });
 
         const creds = client.getCredentials?.();
-        if (isSameJid(target.id, creds?.meLid) || isSameJid(target.id, creds?.meJid)) return await m.reply("Tidak bisa warning bot.");
+        if (Utilities.isSameUserJid(target.id, creds?.meLid) || Utilities.isSameUserJid(target.id, creds?.meJid)) return await m.reply("Tidak bisa warning bot.");
         if (isGroupOwner(metadata, target.id)) return await m.reply("Tidak bisa warning owner grup.");
 
         const group = db.getGroup(m.chat);
         group.warnings ||= [];
         const maxWarnings = group.maxWarnings || 3;
-        const existing = group.warnings.find(w => isSameJid(w.id, target.id));
+        const existing = group.warnings.find(w => Utilities.isSameUserJid(w.id, target.id));
 
         let count;
         if (existing) {
@@ -52,7 +55,7 @@ export default [{
 
         if (count >= maxWarnings) {
             await client.group.removeParticipants(m.chat, [target.id]);
-            group.warnings = group.warnings.filter(w => !isSameJid(w.id, target.id));
+            group.warnings = group.warnings.filter(w => !Utilities.isSameUserJid(w.id, target.id));
             db.save();
             return await m.reply(`Mencapai batas warning (${count}/${maxWarnings}). Dikeluarkan.`);
         }
@@ -84,17 +87,19 @@ export default [{
                 prefix,
                 command,
                 example: "@6281234567891",
-                notes: ["Balas/quote pesan target atau tag target."],
+                notes: [
+                    "Balas/quote pesan target atau tag target."
+                ]
             });
 
         const creds = client.getCredentials?.();
-        if (isSameJid(target.id, creds?.meLid) || isSameJid(target.id, creds?.meJid)) return await m.reply("Tidak bisa unwarning bot.");
+        if (Utilities.isSameUserJid(target.id, creds?.meLid) || Utilities.isSameUserJid(target.id, creds?.meJid)) return await m.reply("Tidak bisa unwarning bot.");
         if (isGroupOwner(metadata, target.id)) return await m.reply("Tidak bisa unwarning owner grup.");
 
         const group = db.getGroup(m.chat);
         group.warnings ||= [];
         const maxWarnings = group.maxWarnings || 3;
-        const idx = group.warnings.findIndex(w => isSameJid(w.id, target.id));
+        const idx = group.warnings.findIndex(w => Utilities.isSameUserJid(w.id, target.id));
 
         if (idx === -1 || (group.warnings[idx].count || 0) <= 0) {
             if (idx !== -1) {

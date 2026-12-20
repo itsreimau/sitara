@@ -18,7 +18,7 @@ export default [{
         const mentions = participants.map(p => p.jid || p.lid || p.phoneNumber).filter(Boolean);
         const list = mentions.map(id => `@${getJidUser(id)}`).join(" ");
 
-        await client.sendText(m.chat, `${input}\n${"\u200E".repeat(4001)}\n${list}`, m, {
+        await client.sendText(m.chat, [input, "\u200E".repeat(4001), list].join("\n"), m, {
             mentions
         });
     }

@@ -1,9 +1,9 @@
-import { request } from "../../lib/api.js";
+import { requestRaw } from "../../lib/request.js";
 import { requireUrl } from "../../lib/helpers.js";
 
 export default {
     name: "fetch",
-    aliases: ["f", "get"],
+    aliases: ["f", "get", "request"],
     category: "tools",
     run: async ({
         client,
@@ -19,7 +19,7 @@ export default {
         });
         if (!url) return;
 
-        const res = await request.get(url, {
+        const res = await requestRaw(url, {
             responseType: "buffer",
             allowErrorStatus: true
         });

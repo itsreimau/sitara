@@ -1,4 +1,4 @@
-import { createUrl, request } from "../../lib/api.js";
+import { Scraper } from "@itsliaaa/starforge";
 import { bold } from "../../lib/format.js";
 import { requireUrl } from "../../lib/helpers.js";
 
@@ -19,12 +19,8 @@ export default {
         });
         if (!url) return;
 
-        const apiUrl = createUrl("nexray", "/downloader/pinterest", {
-            url
-        });
-        const res = await request.get(apiUrl);
-        const result = res.data?.result;
-        const mediaUrl = result?.image || result?.video;
+        const result = await Scraper.pindl(url);
+        const mediaUrl = result?.media?.[0]?.url;
         if (!mediaUrl) return await m.reply("Media tidak ditemukan.");
 
         await client.sendMedia(m.chat, mediaUrl, `${bold("URL")}: ${url}`, m);

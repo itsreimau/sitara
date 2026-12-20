@@ -1,4 +1,4 @@
-import { createUrl, request } from "../../lib/api.js";
+import { nexray } from "../../lib/request.js";
 import { requireMedia, uploadMedia } from "../../lib/helpers.js";
 
 export default {
@@ -19,11 +19,10 @@ export default {
         const uploadUrl = await uploadMedia(client, m);
         if (!uploadUrl) return await m.reply("Gagal mengunggah gambar.");
 
-        const apiUrl = createUrl("nexray", "/tools/ocr", {
+        const res = await nexray("/tools/ocr", {
             url: uploadUrl
         });
-        const res = await request.get(apiUrl);
-        const text = res.data?.result?.text;
+        const text = res?.result?.text;
         await m.reply(text || "Teks tidak terdeteksi.");
     }
 };

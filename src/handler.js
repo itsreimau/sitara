@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import util from "node:util";
 import * as format from "./lib/format.js";
-import { applyTemplate, detectMedia, extractUrl, getJidUser, getTimeInfo, isBotGroupAdmin, isGroupAdmin, isModeAllowed, isNightRestricted, isOwner, isSameJid, isValidUrl } from "./lib/helpers.js";
+import { applyTemplate, detectMedia, extractUrl, getJidUser, getTimeInfo, isBotGroupAdmin, isGroupAdmin, isModeAllowed, isNightRestricted, isOwner } from "./lib/helpers.js";
 
 const prefixes = new Set([".", "#", "/", "!"]);
 
@@ -196,7 +196,7 @@ export function createMessageHandler({
         group.lastTopResetMonth = yearMonth;
 
         group.members ||= [];
-        const existing = group.members.find(member => isSameJid(member.id, senderJid));
+        const existing = group.members.find(member => Utilities.isSameUserJid(member.id, senderJid));
         if (existing) {
             existing.sent = (existing.sent || 0) + 1;
             if (pushName) existing.pushName = pushName;
@@ -217,7 +217,7 @@ export function createMessageHandler({
 
         if (opt.antigcsw && Utilities.isGroupStatus(m.message)) return "Dilarang mengirim group status di sini.";
 
-        if (opt.antilink && m.text && isValidUrl(m.text)) return "Dilarang mengirim link di grup ini.";
+        if (opt.antilink && m.text && Utilities.isURL(m.text)) return "Dilarang mengirim link di grup ini.";
 
         if (opt.antispam) {
             const now = Date.now();
@@ -260,7 +260,7 @@ export function createMessageHandler({
 
         group.warnings ||= [];
         const maxWarnings = group.maxWarnings || 3;
-        const entry = group.warnings.find(w => isSameJid(w.id, senderJid));
+        const entry = group.warnings.find(w => Utilities.isSameUserJid(w.id, senderJid));
         const count = (entry?.count || 0) + 1;
         if (entry) entry.count = count;
         else
@@ -277,7 +277,7 @@ export function createMessageHandler({
             if (botAdmin && !config.restrict) {
                 await m.reply(`Mencapai batas warning (${maxWarnings}/${maxWarnings}). Dikeluarkan.`);
                 await client.group.removeParticipants(m.chat, [senderJid]).catch(() => {});
-                group.warnings = group.warnings.filter(w => !isSameJid(w.id, senderJid));
+                group.warnings = group.warnings.filter(w => !Utilities.isSameUserJid(w.id, senderJid));
             } else {
                 await m.reply(`Mencapai batas warning (${maxWarnings}/${maxWarnings}), tetapi bot tidak dapat mengeluarkan anggota.`);
             }
@@ -341,7 +341,7 @@ export function createMessageHandler({
     async function reportError(m, error, isOwnerUser) {
         const text = util.format(error);
         console.error("[error]", text);
-        if (isOwnerUser) await m.reply(`Error:\n${format.monospace(text)}`).catch(() => {});
+        if (isOwnerUser) await m.reply(["Error:", format.monospace(text)].join("\n")).catch(() => {});
         await m.reply("Terjadi kesalahan. Coba lagi nanti.").catch(() => {});
         return;
     }
@@ -418,7 +418,7 @@ export function createMessageHandler({
                     db.save();
                 }
 
-                if (activeMutes.some(item => isSameJid(item.id, senderKey))) {
+                if (activeMutes.some(item => Utilities.isSameUserJid(item.id, senderKey))) {
                     metadata = await getGroupMetadataCached(m.chat);
                     if (isBotGroupAdmin(metadata, client))
                         await client.message.send(m.chat, {
@@ -468,7 +468,7 @@ export function createMessageHandler({
                     if (suggestion) {
                         await client.sendInteractive(m.chat, [{
                             text: "Jalankan",
-                            id: `${parsed.prefix}${suggestion} ${parsed.text}`.trim()
+                            id: `${parsed.prefix + suggestion} ${parsed.text}`.trim()
                         }], m, {
                             text: `Perintah tidak ditemukan. Mungkin maksud Anda: ${format.inlineCode(parsed.prefix + suggestion)}?`
                         }).catch(async () => await m.reply(`Perintah tidak ditemukan. Mungkin maksud Anda: ${format.inlineCode(parsed.prefix + suggestion)}?`));

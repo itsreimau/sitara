@@ -1,5 +1,10 @@
-import { createUrl, request } from "../../lib/api.js";
+import { nexray, zellrayy } from "../../lib/request.js";
 import { parseFlag, replyMedia, requireUrl } from "../../lib/helpers.js";
+
+const apiMap = {
+    nexray,
+    zellrayy
+};
 
 function createYoutubeCommand({
     name,
@@ -37,11 +42,13 @@ function createYoutubeCommand({
             });
             if (!url) return;
 
-            const apiUrl = createUrl(apiName, endpoint, {
+            const apiFn = apiMap[apiName];
+            if (typeof apiFn !== "function") return await m.reply(`API "${apiName}" tidak ditemukan.`);
+
+            const res = await apiFn(endpoint, {
                 url
             });
-            const res = await request.get(apiUrl);
-            const result = res.data?.result;
+            const result = res?.result;
             const mediaUrl = result?.[urlField];
             if (!mediaUrl) return await m.reply("Media tidak ditemukan.");
 

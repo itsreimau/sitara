@@ -1,4 +1,4 @@
-import { createUrl, request } from "../../lib/api.js";
+import { nexray } from "../../lib/request.js";
 import { bold } from "../../lib/format.js";
 import { requireText } from "../../lib/helpers.js";
 
@@ -19,17 +19,17 @@ export default {
         });
         if (!input) return;
 
-        const apiUrl = createUrl("nexray", "/search/lyrics", {
+        const res = await nexray("/search/lyrics", {
             q: input
         });
-        const res = await request.get(apiUrl);
-        const result = res.data?.result;
+        const result = res?.result;
         if (!result?.lyrics?.plain_lyrics) return await m.reply("Lirik tidak ditemukan.");
 
-        await m.reply(
-            `${result.lyrics.plain_lyrics}\n\n` +
-            `${bold("Judul")}: ${result.title}\n` +
+        await m.reply([
+            `${result.lyrics.plain_lyrics}`,
+            "",
+            `${bold("Judul")}: ${result.title}`,
             `${bold("Artis")}: ${result.artist}`
-        );
+        ].join("\n"));
     }
 };

@@ -14,7 +14,7 @@ export default {
         prefix,
         command
     }) => {
-        const input = await requireText(m, text, "NirWABot", {
+        const input = await requireText(m, text, "Sitara", {
             prefix,
             command,
             allowQuoted: false

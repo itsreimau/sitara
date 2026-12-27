@@ -1,7 +1,7 @@
 import { Utilities } from "@itsliaaa/starforge";
 import { Jimp } from "jimp";
 import { parseArgs } from "node:util";
-import { luna } from "./luna.js";
+import { luna } from "./request.js";
 import * as format from "./format.js";
 
 export function getJidUser(jid) {

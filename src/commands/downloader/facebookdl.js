@@ -19,7 +19,7 @@ export default {
         });
         if (!url) return;
 
-        const result = await luna("/v1/download/facebook", {
+        const result = await luna("/downloader/facebook", {
             url
         }).catch(() => null);
         const pick = (entry) => entry?.url || entry?.download || entry?.Normal_video || entry?.HD;

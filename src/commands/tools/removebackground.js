@@ -20,7 +20,7 @@ export default {
         const uploadUrl = await uploadMedia(client, m);
         if (!uploadUrl) return await m.reply("Gagal mengunggah gambar.");
 
-        const result = await luna("/v1/tools/removebg", {
+        const result = await luna("/tools/removebg", {
             url: uploadUrl
         }).catch(() => null);
         if (!result) return await m.reply("Gagal menghapus background.");

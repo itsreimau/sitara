@@ -20,7 +20,7 @@ export default {
         });
         if (!url) return;
 
-        const result = await luna("/v1/tools/bypass", {
+        const result = await luna("/tools/bypass", {
             url
         }).catch(() => null);
         const finalUrl = result?.final_url || result?.resolved || result?.url;

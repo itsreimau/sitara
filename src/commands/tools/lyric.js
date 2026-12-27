@@ -19,7 +19,7 @@ export default {
         });
         if (!input) return;
 
-        const result = await luna("/v1/search/lyrics", {
+        const result = await luna("/search/lyrics", {
             query: input
         }).catch(() => null);
         if (!result?.lyrics?.plain_lyrics) return await m.reply("Lirik tidak ditemukan.");

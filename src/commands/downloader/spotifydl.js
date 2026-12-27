@@ -29,7 +29,7 @@ export default {
         });
         if (!url) return;
 
-        const result = await luna("/v1/download/spotify", {
+        const result = await luna("/downloader/spotify", {
             url
         }).catch(() => null);
         const mediaUrl = result?.downloads?.find(d => d.type === "audio")?.url || result?.url;

@@ -20,7 +20,7 @@ export default {
 
         if (input.length > 1000) return await m.reply("Maksimal 1000 karakter.");
 
-        const result = await luna("/v1/maker/iqc", {
+        const result = await luna("/maker/iqc", {
             text: input
         }).catch(() => null);
         if (!result) return await m.reply("Gagal membuat gambar.");

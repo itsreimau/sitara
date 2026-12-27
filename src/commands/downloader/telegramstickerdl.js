@@ -28,7 +28,7 @@ export default {
         });
         if (!url) return;
 
-        const result = await luna("/v1/tools/telegram-sticker", {
+        const result = await luna("/tools/telegram-sticker", {
             url
         }).catch(() => null);
         if (!result) return await m.reply("Stiker tidak ditemukan.");

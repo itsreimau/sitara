@@ -19,7 +19,7 @@ export default {
         });
         if (!url) return;
 
-        const result = await luna("/v1/download/instagram", {
+        const result = await luna("/downloader/instagram", {
             url
         }).catch(() => null);
         const downloads = Array.isArray(result?.downloads) ? result.downloads : [];

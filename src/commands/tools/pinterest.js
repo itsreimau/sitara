@@ -21,7 +21,7 @@ export default {
         });
         if (!input) return;
 
-        const res = await luna("/v1/search/pinterest", {
+        const res = await luna("/search/pinterest", {
             query: input
         }).catch(() => null);
         const selected = Utilities.randomValue(res);

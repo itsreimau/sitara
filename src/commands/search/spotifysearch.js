@@ -29,7 +29,7 @@ export default {
                 text: "Terdeteksi URL Spotify, klik tombol di bawah untuk mengunduh.",
             }).catch(async () => await m.reply(`Gunakan ${prefix}spotifydl ${input}`));
 
-        const res = await luna("/v1/search/spotify", {
+        const res = await luna("/search/spotify", {
             query: input
         }).catch(() => null);
         const tracks = res?.tracks || [];

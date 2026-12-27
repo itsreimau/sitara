@@ -1,4 +1,4 @@
-import { luna } from "../../lib/request.js";
+import { luna, pickUrl } from "../../lib/request.js";
 import { bold } from "../../lib/format.js";
 import { parseFlag, requireText } from "../../lib/helpers.js";
 
@@ -75,7 +75,9 @@ export default {
         const dlRes = await luna(endpoint, {
             url: trackUrl
         }).catch(() => null);
-        const downloadUrl = isSpotify ? (dlRes?.downloads?.find(d => d.type === "audio")?.url || dlRes?.url) : dlRes?.url;
+        const downloadUrl = pickUrl(dlRes, {
+            type: "audio"
+        });
         if (!downloadUrl) return await m.reply("Audio gagal diunduh.");
 
         await client.sendMedia(m.chat, downloadUrl, "", m, {

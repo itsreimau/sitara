@@ -1,5 +1,5 @@
 import { Utilities } from "@itsliaaa/starforge";
-import { luna } from "../../lib/request.js";
+import { luna, pickItems } from "../../lib/request.js";
 import { bold } from "../../lib/format.js";
 import { requireText } from "../../lib/helpers.js";
 
@@ -35,7 +35,7 @@ export default {
         const res = await luna("/api/search/youtube", {
             query: input
         }).catch(() => null);
-        const videos = res?.items || [];
+        const videos = pickItems(res);
         if (!Array.isArray(videos) || !videos.length) return await m.reply("Hasil tidak ditemukan.");
 
         const out = videos.map(item => [

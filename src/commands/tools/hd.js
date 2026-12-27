@@ -52,7 +52,7 @@ export default [{
         const result = await luna("/api/tools/hdvideo", {
             url: uploadUrl
         }).catch(() => null);
-        const mediaUrl = result?.url || result?.download || result;
+        const mediaUrl = result?.url || result?.downloadUrl || null;
         if (!mediaUrl) return await m.reply("Video tidak dapat diproses.");
 
         await client.sendMedia(m.chat, mediaUrl, "", m);

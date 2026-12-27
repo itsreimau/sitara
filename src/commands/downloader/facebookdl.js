@@ -1,4 +1,4 @@
-import { luna } from "../../lib/request.js";
+import { luna, pickUrl } from "../../lib/request.js";
 import { bold } from "../../lib/format.js";
 import { requireUrl } from "../../lib/helpers.js";
 
@@ -22,8 +22,12 @@ export default {
         const result = await luna("/api/downloader/facebook", {
             url
         }).catch(() => null);
-        const pick = (entry) => entry?.url || entry?.download || entry?.Normal_video || entry?.HD;
-        const mediaUrl = Array.isArray(result) ? (pick(result.find(r => /HD|720|1080/i.test(r?.resolution || ""))) || pick(result[0])) : (result?.Normal_video || result?.HD || pick(result?.data?.[0]) || result?.sd || result?.hd || result?.url);
+        const mediaUrl = pickUrl(result, {
+            type: "video",
+            quality: "hd|1080|720"
+        }) || pickUrl(result, {
+            type: "video"
+        });
         if (!mediaUrl) return await m.reply("Media tidak ditemukan.");
 
         await client.sendMedia(m.chat, mediaUrl, `${bold("URL")}: ${url}`, m);

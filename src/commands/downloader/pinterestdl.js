@@ -1,4 +1,4 @@
-import { luna } from "../../lib/request.js";
+import { luna, pickUrl } from "../../lib/request.js";
 import { bold } from "../../lib/format.js";
 import { requireUrl } from "../../lib/helpers.js";
 
@@ -22,7 +22,7 @@ export default {
         const result = await luna("/api/downloader/pinterest", {
             url
         }).catch(() => null);
-        const mediaUrl = result?.downloads?.[0]?.url || result?.media?.[0]?.url || result?.url;
+        const mediaUrl = pickUrl(result);
         if (!mediaUrl) return await m.reply("Media tidak ditemukan.");
 
         await client.sendMedia(m.chat, mediaUrl, `${bold("URL")}: ${url}`, m);

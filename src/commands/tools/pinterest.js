@@ -1,5 +1,5 @@
 import { Utilities } from "@itsliaaa/starforge";
-import { luna } from "../../lib/request.js";
+import { luna, pickItems } from "../../lib/request.js";
 import { bold } from "../../lib/format.js";
 import { requireText } from "../../lib/helpers.js";
 
@@ -24,7 +24,7 @@ export default {
         const res = await luna("/api/search/pinterest", {
             query: input
         }).catch(() => null);
-        const selected = Utilities.randomValue(res.items);
+        const selected = Utilities.randomValue(pickItems(res));
         const mediaUrl = selected?.url || selected?.thumbnail;
         if (!mediaUrl) return await m.reply("Gambar tidak ditemukan.");
 

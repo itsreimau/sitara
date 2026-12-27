@@ -22,7 +22,7 @@ export default {
         const result = await luna("/api/tools/screenshot", {
             url
         }).catch(() => null);
-        const screenshotUrl = result?.screenshot_url;
+        const screenshotUrl = result?.screenshotUrl || result?.screenshot_url;
         if (!screenshotUrl) return await m.reply("Gagal mengambil screenshot.");
 
         await client.sendMedia(m.chat, screenshotUrl, `${bold("URL")}: ${url}`, m);

@@ -29,7 +29,7 @@ export default {
             `${lyrics.lyrics}`,
             "",
             `${bold("Judul")}: ${lyrics.title}`,
-            `${bold("Artis")}: ${lyrics.artist}`
+            `${bold("Artis")}: ${lyrics.artist || lyrics.authorName || "-"}`
         ].join("\n"));
     }
 };

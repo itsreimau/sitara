@@ -1,4 +1,4 @@
-import { luna } from "../../lib/request.js";
+import { luna, pickUrl } from "../../lib/request.js";
 import { parseFlag, replyMedia, requireUrl } from "../../lib/helpers.js";
 
 function createYoutubeCommand({
@@ -38,7 +38,9 @@ function createYoutubeCommand({
             const result = await luna(endpoint, {
                 url
             }).catch(() => null);
-            const mediaUrl = result?.url;
+            const mediaUrl = pickUrl(result, {
+                type: audio ? "audio" : "video"
+            });
             if (!mediaUrl) return await m.reply("Media tidak ditemukan.");
 
             await replyMedia(client, m, {

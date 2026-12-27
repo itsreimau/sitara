@@ -1,5 +1,5 @@
 import { Utilities } from "@itsliaaa/starforge";
-import { luna } from "../../lib/request.js";
+import { luna, pickItems } from "../../lib/request.js";
 import { bold } from "../../lib/format.js";
 import { requireText } from "../../lib/helpers.js";
 
@@ -32,12 +32,12 @@ export default {
         const res = await luna("/api/search/spotify", {
             query: input
         }).catch(() => null);
-        const tracks = res?.tracks || [];
+        const tracks = pickItems(res);
         if (!Array.isArray(tracks) || !tracks.length) return await m.reply("Hasil tidak ditemukan.");
 
         const out = tracks.map(item => [
             `${bold("Judul")}: ${item.title}`,
-            `${bold("Artis")}: ${item.artist}`,
+            `${bold("Artis")}: ${item.artist || item.authorName || "-"}`,
             `${bold("URL")}: ${item.url}`
         ].join("\n")).join("\n\n");
         await m.reply(out);

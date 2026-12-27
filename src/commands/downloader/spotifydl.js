@@ -1,4 +1,4 @@
-import { luna } from "../../lib/request.js";
+import { luna, pickUrl } from "../../lib/request.js";
 import { parseFlag, replyMedia, requireUrl } from "../../lib/helpers.js";
 
 export default {
@@ -32,7 +32,9 @@ export default {
         const result = await luna("/api/downloader/spotify", {
             url
         }).catch(() => null);
-        const mediaUrl = result?.downloads?.find(d => d.type === "audio")?.url || result?.url;
+        const mediaUrl = pickUrl(result, {
+            type: "audio"
+        });
         if (!mediaUrl) return await m.reply("Tidak ditemukan.");
 
         await replyMedia(client, m, {

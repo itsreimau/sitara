@@ -1,4 +1,4 @@
-import { nexray } from "../../lib/request.js";
+import { luna } from "../../lib/request.js";
 import { requireText } from "../../lib/helpers.js";
 
 export default {
@@ -20,9 +20,11 @@ export default {
 
         if (input.length > 1000) return await m.reply("Maksimal 1000 karakter.");
 
-        const result = await nexray("/maker/iqc", {
+        const result = await luna("/v1/maker/iqc", {
             text: input
-        });
+        }).catch(() => null);
+        if (!result) return await m.reply("Gagal membuat gambar.");
+
         await client.sendMedia(m.chat, result, "", m);
     }
 };

@@ -8,7 +8,7 @@ export default {
         m
     }) => {
         const apis = listApis();
-        const lines = Object.entries(apis).map(([name, info]) => `- ${name}: ${info.baseURL}`);
+        const lines = Object.entries(apis).map(([name, info]) => `- ${name}: ${info.baseURL}\n  docs: ${info.docs}`);
         await m.reply(lines.join("\n"));
     }
 };

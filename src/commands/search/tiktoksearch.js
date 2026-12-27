@@ -1,5 +1,5 @@
 import { Utilities } from "@itsliaaa/starforge";
-import { zellrayy } from "../../lib/request.js";
+import { luna } from "../../lib/request.js";
 import { bold } from "../../lib/format.js";
 import { requireText } from "../../lib/helpers.js";
 
@@ -21,10 +21,10 @@ export default {
         });
         if (!input) return;
 
-        const res = await zellrayy("/search/tiktok", {
-            q: input
-        });
-        const selected = Utilities.randomValue(res?.result);
+        const res = await luna("/v1/search/tiktok", {
+            query: input
+        }).catch(() => null);
+        const selected = Utilities.randomValue(res);
         if (!selected?.play) return await m.reply("Video tidak ditemukan.");
 
         const caption = `${bold("Kueri")}: ${input}`;

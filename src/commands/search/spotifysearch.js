@@ -1,5 +1,5 @@
 import { Utilities } from "@itsliaaa/starforge";
-import { zellrayy } from "../../lib/request.js";
+import { luna } from "../../lib/request.js";
 import { bold } from "../../lib/format.js";
 import { requireText } from "../../lib/helpers.js";
 
@@ -29,16 +29,16 @@ export default {
                 text: "Terdeteksi URL Spotify, klik tombol di bawah untuk mengunduh.",
             }).catch(async () => await m.reply(`Gunakan ${prefix}spotifydl ${input}`));
 
-        const res = await zellrayy("/search/spotify", {
-            q: input
-        });
-        const result = res?.result;
-        if (!Array.isArray(result) || !result.length) return await m.reply("Hasil tidak ditemukan.");
+        const res = await luna("/v1/search/spotify", {
+            query: input
+        }).catch(() => null);
+        const tracks = res?.tracks || [];
+        if (!Array.isArray(tracks) || !tracks.length) return await m.reply("Hasil tidak ditemukan.");
 
-        const out = result.map(item => [
+        const out = tracks.map(item => [
             `${bold("Judul")}: ${item.title}`,
             `${bold("Artis")}: ${item.artist}`,
-            `${bold("URL")}: ${item.spotifyUrl}`
+            `${bold("URL")}: ${item.url}`
         ].join("\n")).join("\n\n");
         await m.reply(out);
     }

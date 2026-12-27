@@ -1,7 +1,7 @@
-import { Scraper, Utilities } from "@itsliaaa/starforge";
+import { Utilities } from "@itsliaaa/starforge";
 import { Jimp } from "jimp";
 import { parseArgs } from "node:util";
-import { requestRaw } from "./request.js";
+import { luna } from "./luna.js";
 import * as format from "./format.js";
 
 export function getJidUser(jid) {
@@ -247,14 +247,18 @@ export async function uploadMedia(client, m, sources = ["primary", "quoted"]) {
     const buffer = await downloadMedia(m, sources);
     if (!buffer) return null;
 
-    const normalize = (res) => {
-        if (!res) return null;
-        if (typeof res === "string") return res.startsWith("http") ? res : null;
-        return res?.data?.url || res?.url || res?.result || res?.link || null;
-    };
-
     try {
-        const url = normalize(await Scraper.puticu(buffer));
+        const result = await luna("/v1/tools/upload", {}, {
+            method: "POST",
+            body: JSON.stringify({
+                data: buffer.toString("base64"),
+                filename: "media"
+            }),
+            headers: {
+                "content-type": "application/json"
+            }
+        });
+        const url = result?.url;
         if (url && /^https?:\/\//.test(url)) return url;
     } catch {}
     return null;
@@ -268,28 +272,28 @@ export async function convertMedia(client, m, target, {
 } = {}) {
     const convertEndpoints = {
         png: {
-            endpoint: "/webp2png",
+            to: "png",
+            type: "sticker"
+        },
+        jpg: {
+            to: "jpg",
             type: "sticker"
         },
         gif: {
-            endpoint: "/webp2gif",
+            to: "gif",
             type: "sticker"
         },
         mp4: {
-            endpoint: "/webp2mp4",
+            to: "mp4",
             type: "sticker"
         },
         mp3: {
-            endpoint: "/mp4tomp3",
+            to: "mp3",
             type: "video"
         },
         wav: {
-            endpoint: "/mp4towav",
+            to: "wav",
             type: "video"
-        },
-        pdf: {
-            endpoint: "/topdf",
-            type: "any"
         }
     };
 
@@ -308,35 +312,21 @@ export async function convertMedia(client, m, target, {
     });
     if (!media) return null;
 
-    const buffer = await downloadMedia(m, sources);
-    if (!buffer) {
-        await m.reply("Gagal mengunduh media.");
+    const sourceUrl = await uploadMedia(client, m, sources);
+    if (!sourceUrl) {
+        await m.reply("Gagal mengunggah media.");
         return null;
     }
 
-    let res;
     try {
-        res = await requestRaw(`https://nekochii-converter.hf.space${cfg.endpoint}`, {
-            method: "POST",
-            body: JSON.stringify({
-                file: buffer.toString("base64"),
-                json: true
-            }),
-            headers: {
-                "Content-Type": "application/json"
-            }
+        return await luna("/v1/tools/convert", {
+            url: sourceUrl,
+            to: cfg.to
         });
-    } catch (err) {
-        await m.reply("Server konversi error / tidak merespon.");
+    } catch (error) {
+        await m.reply(`Konversi gagal: ${error.message}`);
         return null;
     }
-
-    const result = res?.data?.result ?? res?.data?.url;
-    if (!result) {
-        await m.reply("Konversi gagal.");
-        return null;
-    }
-    return result;
 }
 
 export function isOwner(jid, ownerJids = [], fromMe = false) {

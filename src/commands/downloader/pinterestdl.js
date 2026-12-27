@@ -1,4 +1,4 @@
-import { Scraper } from "@itsliaaa/starforge";
+import { luna } from "../../lib/request.js";
 import { bold } from "../../lib/format.js";
 import { requireUrl } from "../../lib/helpers.js";
 
@@ -19,8 +19,10 @@ export default {
         });
         if (!url) return;
 
-        const result = await Scraper.pindl(url);
-        const mediaUrl = result?.media?.[0]?.url;
+        const result = await luna("/v1/download/pinterest", {
+            url
+        }).catch(() => null);
+        const mediaUrl = result?.downloads?.[0]?.url || result?.media?.[0]?.url || result?.url;
         if (!mediaUrl) return await m.reply("Media tidak ditemukan.");
 
         await client.sendMedia(m.chat, mediaUrl, `${bold("URL")}: ${url}`, m);

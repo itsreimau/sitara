@@ -16,6 +16,7 @@ const config = {
     ownerName: process.env.OWNER_NAME || "Owner",
     ownerJids: (process.env.OWNER_JIDS || "").split(",").map(s => s.trim()).filter(Boolean),
     botPhone: (process.env.BOT_PHONE || "").replace(/\D/g, ""),
+    customPairingCode: process.ENV.CUSTOM_PAIRING_CODE || "1L0V3Y0U",
     timeZone: process.env.TIMEZONE || "Asia/Jakarta",
     botThumbnail: process.env.BOT_THUMBNAIL || "https://picsum.photos/1280/720",
     botGroupJid: process.env.BOT_GROUP_JID || "",
@@ -89,35 +90,35 @@ const onMessage = createMessageHandler({
 
 let isShuttingDown = false;
 let reconnectAttempts = 0;
-let pairingRequested = false;
+let pairingRequested = !!config.botPhone;
 
-client.on("auth_qr", ({
+client.on("auth_qr", async ({
     qr
-}) => {
-    if (config.botPhone) return;
-    const {
-        getAscii
-    } = encodeQR(qr);
-    console.log(`Scan QR Code untuk ${config.botName}:`);
-    console.log(getAscii());
-});
-
-client.on("auth_pairing_required", async () => {
-    if (!config.botPhone || pairingRequested) return;
-    pairingRequested = true;
-    try {
-        const code = await client.auth.requestPairingCode(config.botPhone);
-        const formatted = code.match(/.{1,4}/g)?.join("-") || code;
-        console.log(`Pairing Code (${config.botPhone}): ${formatted}`);
-    } catch (error) {
-        pairingRequested = false;
-        console.error("[auth] Gagal meminta pairing code:", error.message);
+} = {}) => {
+    if (!pairingRequested) {
+        try {
+            const {
+                getAscii
+            } = encodeQR(qr);
+            console.log(`Scan QR Code untuk ${config.botName}:`);
+            console.log(getAscii());
+        } catch (error) {
+            console.error("[auth] Gagal menampilkan QR:", error.message);
+        }
+    } else {
+        try {
+            const code = await client.auth.requestPairingCode(config.botPhone, config.customPairingCode);
+            const formatted = code.match(/.{1,4}/g)?.join("-") || code;
+            console.log(`Pairing Code (${config.botPhone}): ${formatted}`);
+        } catch (error) {
+            console.error("[auth] Gagal meminta pairing code:", error.message);
+        }
     }
 });
 
 client.on("auth_paired", ({
     credentials
-}) => console.log(`[auth] Berhasil terhubung sebagai ${credentials.meJid}`));
+} = {}) => console.log(`[auth] Berhasil terhubung sebagai ${credentials?.meJid || "WhatsApp"}`));
 
 client.on("connection", async (event) => {
     if (event.status === "open") {

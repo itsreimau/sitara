@@ -1,4 +1,4 @@
-import { Scraper } from "@itsliaaa/starforge";
+import { luna } from "../../lib/request.js";
 import { bold } from "../../lib/format.js";
 import { requireUrl } from "../../lib/helpers.js";
 
@@ -19,15 +19,15 @@ export default {
         });
         if (!url) return;
 
-        const items = await Scraper.instagramdl(url);
-        if (!Array.isArray(items) || !items.length) return await m.reply("Media tidak ditemukan.");
-
-        const mediaItems = items.filter(item => item?.url && item.type !== "thumbnail");
+        const result = await luna("/v1/download/instagram", {
+            url
+        }).catch(() => null);
+        const downloads = Array.isArray(result?.downloads) ? result.downloads : [];
+        const mediaItems = downloads.filter(item => item?.url && item.type !== "thumbnail");
         if (!mediaItems.length) return await m.reply("Media tidak ditemukan.");
 
         const caption = `${bold("URL")}: ${url}`;
         if (mediaItems.length === 1) return await client.sendMedia(m.chat, mediaItems[0].url, caption, m);
-
         await client.sendAlbum(m.chat, mediaItems.map((item, index) => ({
             media: item.url,
             caption: index === 0 ? caption : ""

@@ -1,4 +1,4 @@
-import { omegatech } from "../../lib/request.js";
+import { luna } from "../../lib/request.js";
 import { requireUrl } from "../../lib/helpers.js";
 
 export default {
@@ -20,10 +20,10 @@ export default {
         });
         if (!url) return;
 
-        const res = await omegatech("/api/tools/all-bypass", {
+        const result = await luna("/v1/tools/bypass", {
             url
-        });
-        const result = res?.result;
-        await m.reply(result || "Link tidak dapat dibypass.");
+        }).catch(() => null);
+        const finalUrl = result?.final_url || result?.resolved || result?.url;
+        await m.reply(finalUrl || "Link tidak dapat dibypass.");
     }
 };

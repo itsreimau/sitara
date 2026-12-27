@@ -1,4 +1,4 @@
-import { nexray } from "../../lib/request.js";
+import { luna } from "../../lib/request.js";
 import { parseFlag, replyMedia, requireUrl } from "../../lib/helpers.js";
 
 export default {
@@ -29,15 +29,15 @@ export default {
         });
         if (!url) return;
 
-        const res = await nexray("/downloader/spotify", {
+        const result = await luna("/v1/download/spotify", {
             url
-        });
-        const result = res?.result;
-        if (!result?.url) return await m.reply("Tidak ditemukan.");
+        }).catch(() => null);
+        const mediaUrl = result?.downloads?.find(d => d.type === "audio")?.url || result?.url;
+        if (!mediaUrl) return await m.reply("Tidak ditemukan.");
 
         await replyMedia(client, m, {
             url,
-            mediaUrl: result.url,
+            mediaUrl,
             title: result.title,
             document: flag.document,
             audio: true

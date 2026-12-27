@@ -1,4 +1,4 @@
-import { andre } from "../../lib/request.js";
+import { luna } from "../../lib/request.js";
 import { bold } from "../../lib/format.js";
 import { requireText } from "../../lib/helpers.js";
 
@@ -18,10 +18,10 @@ export default {
         });
         if (!input) return;
 
-        const result = await andre("/api", {
-            endpoint: "nanabanana",
+        const result = await luna("/v1/ai/flux", {
             prompt: input
-        });
+        }).catch(() => null);
+        if (!result) return await m.reply("Gagal membuat gambar.");
 
         const caption = `${bold("Prompt")}: ${input}`;
         await client.sendInteractive(m.chat, [{

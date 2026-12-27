@@ -1,4 +1,4 @@
-import { encodeQR } from "@itsliaaa/starforge";
+import { luna } from "../../lib/request.js";
 import { requireText } from "../../lib/helpers.js";
 
 export default {
@@ -15,14 +15,15 @@ export default {
         const input = await requireText(m, text, "rei ayanami", {
             prefix,
             command,
-            allowQuoted: false,
+            allowQuoted: false
         });
         if (!input) return;
 
-        const {
-            getPngBuffer
-        } = encodeQR(input);
-        const pngBuffer = await getPngBuffer();
-        await client.sendMedia(m.chat, pngBuffer, "", m);
+        const result = await luna("/v1/tools/qrcode", {
+            text: input
+        }).catch(() => null);
+        if (!result) return await m.reply("Gagal membuat QR Code.");
+
+        await client.sendMedia(m.chat, result, "", m);
     }
 };

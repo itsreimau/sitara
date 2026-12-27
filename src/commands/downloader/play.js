@@ -1,5 +1,4 @@
-import { Scraper } from "@itsliaaa/starforge";
-import { nexray, zellrayy } from "../../lib/request.js";
+import { luna } from "../../lib/request.js";
 import { bold } from "../../lib/format.js";
 import { parseFlag, requireText } from "../../lib/helpers.js";
 
@@ -43,21 +42,25 @@ export default {
         let trackUrl, title, artist;
 
         if (isSpotify) {
-            const searchRes = await zellrayy("/search/spotify", {
-                q: input
-            });
-            const searchResult = searchRes?.result?.[searchIndex];
+            const searchRes = await luna("/v1/search/spotify", {
+                query: input
+            }).catch(() => null);
+            const tracks = searchRes?.tracks || [];
+            const searchResult = tracks[searchIndex];
 
-            trackUrl = searchResult?.spotifyUrl;
+            trackUrl = searchResult?.url;
             title = searchResult?.title;
             artist = searchResult?.artist;
         } else {
-            const results = await Scraper.ytsearch(input);
-            const searchResult = Array.isArray(results) ? results[searchIndex] : null;
+            const searchRes = await luna("/v1/search/youtube", {
+                query: input
+            }).catch(() => null);
+            const videos = searchRes?.video || [];
+            const searchResult = videos[searchIndex];
 
-            trackUrl = searchResult?.link;
+            trackUrl = searchResult?.url;
             title = searchResult?.title;
-            artist = searchResult?.channel;
+            artist = searchResult?.authorName;
         }
 
         if (!trackUrl) return await m.reply("Tidak ditemukan.");
@@ -68,10 +71,11 @@ export default {
             `${bold("URL")}: ${trackUrl}`
         ].join("\n"));
 
-        const dlRes = await nexray(isSpotify ? "/downloader/spotify" : "/downloader/ytmp3", {
+        const endpoint = isSpotify ? "/v1/download/spotify" : "/v1/download/ytmp3";
+        const dlRes = await luna(endpoint, {
             url: trackUrl
-        });
-        const downloadUrl = dlRes?.result?.url;
+        }).catch(() => null);
+        const downloadUrl = isSpotify ? (dlRes?.downloads?.find(d => d.type === "audio")?.url || dlRes?.url) : dlRes?.url;
         if (!downloadUrl) return await m.reply("Audio gagal diunduh.");
 
         await client.sendMedia(m.chat, downloadUrl, "", m, {

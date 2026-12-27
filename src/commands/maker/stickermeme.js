@@ -1,4 +1,4 @@
-import { nexray } from "../../lib/request.js";
+import { luna } from "../../lib/request.js";
 import { requireMedia, requireText, uploadMedia } from "../../lib/helpers.js";
 
 export default {
@@ -32,11 +32,12 @@ export default {
         const uploadUrl = await uploadMedia(client, m);
         if (!uploadUrl) return await m.reply("Gagal mengunggah media.");
 
-        const result = await nexray("/maker/smeme", {
-            text_atas: top,
-            text_bawah: bottom,
+        const result = await luna("/v1/maker/smeme", {
+            topText: top,
+            bottomText: bottom,
             background: uploadUrl
-        });
+        }).catch(() => null);
+        if (!result) return await m.reply("Gagal membuat stiker.");
 
         await client.sendSticker(m.chat, result, m, {
             name: config.stickerPack,

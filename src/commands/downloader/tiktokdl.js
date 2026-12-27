@@ -1,4 +1,4 @@
-import { Scraper } from "@itsliaaa/starforge";
+import { luna } from "../../lib/request.js";
 import { bold } from "../../lib/format.js";
 import { requireUrl } from "../../lib/helpers.js";
 
@@ -19,7 +19,9 @@ export default {
         });
         if (!url) return;
 
-        const result = await Scraper.tiktokio(url);
+        const result = await luna("/v1/download/tiktok", {
+            url
+        }).catch(() => null);
         if (!result?.media?.length) return await m.reply("Media tidak ditemukan.");
 
         const caption = `${bold("URL")}: ${url}`;

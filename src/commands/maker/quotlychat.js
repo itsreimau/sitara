@@ -1,4 +1,4 @@
-import { nexray } from "../../lib/request.js";
+import { luna } from "../../lib/request.js";
 import { requireText } from "../../lib/helpers.js";
 
 export default {
@@ -28,12 +28,12 @@ export default {
         const pp = await client.profile.getProfilePicture(sourceJid, "image").catch(() => null);
         const avatar = pp?.url || "https://placehold.net/avatar.png";
 
-        const result = await nexray("/maker/qc", {
+        const result = await luna("/v1/maker/quote", {
             text: input,
             name: sourceName,
-            avatar,
-            color: "abu"
-        });
+            avatar
+        }).catch(() => null);
+        if (!result) return await m.reply("Gagal membuat stiker.");
 
         await client.sendSticker(m.chat, result, m, {
             name: config.stickerPack,

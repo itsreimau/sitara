@@ -1,4 +1,4 @@
-import { andre, nexray } from "../../lib/request.js";
+import { luna } from "../../lib/request.js";
 import { requireMedia, uploadMedia } from "../../lib/helpers.js";
 
 export default [{
@@ -19,12 +19,13 @@ export default [{
         const uploadUrl = await uploadMedia(client, m);
         if (!uploadUrl) return await m.reply("Gagal mengunggah gambar.");
 
-        const result = await andre("/api", {
-            endpoint: "hdphoto",
-            imageUrl: uploadUrl
-        });
+        const result = await luna("/v1/tools/hdphoto", {
+            url: uploadUrl
+        }).catch(() => null);
+        const mediaUrl = result?.url || result;
+        if (!mediaUrl) return await m.reply("Gambar tidak dapat diproses.");
 
-        await client.sendMedia(m.chat, result, "", m);
+        await client.sendMedia(m.chat, mediaUrl, "", m);
     }
 }, {
     name: "hdvideo",
@@ -48,12 +49,12 @@ export default [{
         const uploadUrl = await uploadMedia(client, m);
         if (!uploadUrl) return await m.reply("Gagal mengunggah video.");
 
-        const res = await nexray("/tools/v1/hdvideo", {
+        const result = await luna("/v1/tools/hdvideo", {
             url: uploadUrl
-        });
-        const result = res?.result;
-        if (!result) return await m.reply("Video tidak dapat diproses.");
+        }).catch(() => null);
+        const mediaUrl = result?.url || result?.download || result;
+        if (!mediaUrl) return await m.reply("Video tidak dapat diproses.");
 
-        await client.sendMedia(m.chat, result, "", m);
+        await client.sendMedia(m.chat, mediaUrl, "", m);
     }
 }];

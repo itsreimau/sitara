@@ -1,10 +1,10 @@
-import { zellrayy } from "../../lib/request.js";
+import { luna } from "../../lib/request.js";
 import { requireText } from "../../lib/helpers.js";
 
 function createBratCommand({
     name,
     aliases,
-    endpoint
+    animated
 }) {
     return {
         name,
@@ -26,9 +26,12 @@ function createBratCommand({
 
             if (input.length > 1000) return await m.reply("Maksimal 1000 karakter.");
 
-            const result = await zellrayy(endpoint, {
-                q: input
-            });
+            const result = await luna("/v1/maker/brat", {
+                text: input,
+                animated
+            }).catch(() => null);
+            if (!result) return await m.reply("Gagal membuat stiker.");
+
             await client.sendSticker(m.chat, result, m, {
                 name: config.stickerPack,
                 publisher: config.stickerAuthor
@@ -40,9 +43,9 @@ function createBratCommand({
 export default [createBratCommand({
     name: "brat",
     aliases: ["br"],
-    endpoint: "/maker/brat"
+    animated: false
 }), createBratCommand({
     name: "bratgif",
     aliases: ["brv", "bratvid", "bratvideo"],
-    endpoint: "/maker/bratvideo"
+    animated: true
 })];

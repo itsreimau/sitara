@@ -1,4 +1,5 @@
-import { Scraper, Utilities } from "@itsliaaa/starforge";
+import { Utilities } from "@itsliaaa/starforge";
+import { luna } from "../../lib/request.js";
 import { bold } from "../../lib/format.js";
 import { requireText } from "../../lib/helpers.js";
 
@@ -31,13 +32,16 @@ export default {
                 text: "Terdeteksi URL YouTube, pilih format unduhan."
             }).catch(async () => await m.reply(`Gunakan ${prefix}youtubeaudio ${input} atau ${prefix}youtubevideo ${input}`));
 
-        const result = await Scraper.ytsearch(input);
-        if (!Array.isArray(result) || !result.length) return await m.reply("Hasil tidak ditemukan.");
+        const res = await luna("/v1/search/youtube", {
+            query: input
+        }).catch(() => null);
+        const videos = res?.video || [];
+        if (!Array.isArray(videos) || !videos.length) return await m.reply("Hasil tidak ditemukan.");
 
-        const out = result.map(item => [
+        const out = videos.map(item => [
             `${bold("Judul")}: ${item.title}`,
-            `${bold("Channel")}: ${item.channel}`,
-            `${bold("URL")}: ${item.link}`
+            `${bold("Channel")}: ${item.authorName}`,
+            `${bold("URL")}: ${item.url}`
         ].join("\n")).join("\n\n");
         await m.reply(out);
     }

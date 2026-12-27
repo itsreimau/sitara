@@ -1,4 +1,4 @@
-import { omegatech } from "../../lib/request.js";
+import { luna } from "../../lib/request.js";
 import { inlineCode } from "../../lib/format.js";
 import { requireText } from "../../lib/helpers.js";
 
@@ -34,13 +34,12 @@ export default {
         }
 
         const existing = Array.isArray(user.aiSession.chatgpt) ? user.aiSession.chatgpt : [];
-        const result = await omegatech("/api/ai/chatgpt-v2", {
-            action: "chat",
+        const result = await luna("/v1/ai/chatgpt", {
             message: input,
             chatId: existing[0] || "",
             sessionId: existing[1] || ""
-        });
-        if (!result?.data?.reply) return await m.reply("Tidak ditemukan.");
+        }).catch(() => null);
+        if (!result?.reply) return await m.reply("Tidak ditemukan.");
 
         if (!existing.length && result.chatId && result.sessionId) {
             user.aiSession.chatgpt = [result.chatId, result.sessionId];

@@ -1,4 +1,4 @@
-import { nexray } from "../../lib/request.js";
+import { luna } from "../../lib/request.js";
 import { bold } from "../../lib/format.js";
 import { requireText } from "../../lib/helpers.js";
 
@@ -19,10 +19,9 @@ export default {
         });
         if (!input) return;
 
-        const res = await nexray("/search/lyrics", {
-            q: input
-        });
-        const result = res?.result;
+        const result = await luna("/v1/search/lyrics", {
+            query: input
+        }).catch(() => null);
         if (!result?.lyrics?.plain_lyrics) return await m.reply("Lirik tidak ditemukan.");
 
         await m.reply([

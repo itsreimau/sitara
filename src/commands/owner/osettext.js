@@ -31,5 +31,5 @@ export default {
             listText: listText,
             onSave: () => db.save()
         });
-    },
+    }
 };

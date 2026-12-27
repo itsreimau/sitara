@@ -15,7 +15,7 @@
   "author": "ItsReimau",
   "license": "MIT",
   "dependencies": {
-    "@itsliaaa/starforge": "^0.3.3",
+    "@itsliaaa/starforge": "^0.3.4",
     "@zapo-js/store-sqlite": "^1.5.0",
     "better-sqlite3": "^12.6.2",
     "jimp": "^1.6.0",

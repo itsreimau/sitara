@@ -1,4 +1,4 @@
-import { nexray } from "../../lib/request.js";
+import { luna } from "../../lib/request.js";
 import { requireMedia, uploadMedia } from "../../lib/helpers.js";
 
 export default {
@@ -19,10 +19,9 @@ export default {
         const uploadUrl = await uploadMedia(client, m);
         if (!uploadUrl) return await m.reply("Gagal mengunggah gambar.");
 
-        const res = await nexray("/tools/ocr", {
+        const result = await luna("/v1/tools/ocr", {
             url: uploadUrl
-        });
-        const text = res?.result?.text;
-        await m.reply(text || "Teks tidak terdeteksi.");
+        }).catch(() => null);
+        await m.reply(result?.text || "Teks tidak terdeteksi.");
     }
 };

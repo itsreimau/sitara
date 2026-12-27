@@ -1,4 +1,4 @@
-import { zellrayy } from "../../lib/request.js";
+import { luna } from "../../lib/request.js";
 import { bold } from "../../lib/format.js";
 import { requireUrl } from "../../lib/helpers.js";
 
@@ -19,10 +19,10 @@ export default {
         });
         if (!url) return;
 
-        const res = await zellrayy("/tools/ssweb", {
+        const result = await luna("/v1/tools/screenshot", {
             url
-        });
-        const screenshotUrl = res?.result?.screenshot_url;
+        }).catch(() => null);
+        const screenshotUrl = result?.screenshot_url;
         if (!screenshotUrl) return await m.reply("Gagal mengambil screenshot.");
 
         await client.sendMedia(m.chat, screenshotUrl, `${bold("URL")}: ${url}`, m);

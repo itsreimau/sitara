@@ -1,17 +1,10 @@
-import { nexray, zellrayy } from "../../lib/request.js";
+import { luna } from "../../lib/request.js";
 import { parseFlag, replyMedia, requireUrl } from "../../lib/helpers.js";
-
-const apiMap = {
-    nexray,
-    zellrayy
-};
 
 function createYoutubeCommand({
     name,
     aliases,
-    apiName,
     endpoint,
-    urlField,
     audio
 }) {
     return {
@@ -42,14 +35,10 @@ function createYoutubeCommand({
             });
             if (!url) return;
 
-            const apiFn = apiMap[apiName];
-            if (typeof apiFn !== "function") return await m.reply(`API "${apiName}" tidak ditemukan.`);
-
-            const res = await apiFn(endpoint, {
+            const result = await luna(endpoint, {
                 url
-            });
-            const result = res?.result;
-            const mediaUrl = result?.[urlField];
+            }).catch(() => null);
+            const mediaUrl = result?.url;
             if (!mediaUrl) return await m.reply("Media tidak ditemukan.");
 
             await replyMedia(client, m, {
@@ -66,15 +55,11 @@ function createYoutubeCommand({
 export default [createYoutubeCommand({
     name: "youtubeaudio",
     aliases: ["yta", "ytaudio", "ytmp3"],
-    apiName: "nexray",
-    endpoint: "/downloader/ytmp3",
-    urlField: "url",
+    endpoint: "/v1/download/ytmp3",
     audio: true
 }), createYoutubeCommand({
     name: "youtubevideo",
     aliases: ["ytmp4", "ytv", "ytvideo"],
-    apiName: "zellrayy",
-    endpoint: "/download/youtube",
-    urlField: "download",
+    endpoint: "/v1/download/ytmp4",
     audio: false
 })];

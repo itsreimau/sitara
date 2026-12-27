@@ -19,10 +19,8 @@ export default {
         });
         if (!url) return;
 
-        const res = await requestRaw(url, {
-            responseType: "buffer",
-            allowErrorStatus: true
-        });
+        const res = await requestRaw(url).catch(() => null);
+        if (!res) return await m.reply("Gagal mengambil URL.");
 
         const contentType = res.headers?.["content-type"] || "";
         const data = res.data;

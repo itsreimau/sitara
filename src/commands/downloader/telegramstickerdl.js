@@ -1,4 +1,4 @@
-import { nexray } from "../../lib/request.js";
+import { luna } from "../../lib/request.js";
 import { requireUrl } from "../../lib/helpers.js";
 
 function chunkArray(arr, size) {
@@ -28,10 +28,10 @@ export default {
         });
         if (!url) return;
 
-        const res = await nexray("/tools/telegram-sticker", {
+        const result = await luna("/v1/tools/telegram-sticker", {
             url
-        });
-        const result = res?.result;
+        }).catch(() => null);
+        if (!result) return await m.reply("Stiker tidak ditemukan.");
 
         if (!Array.isArray(result?.sticker) || !result.sticker.length) return await m.reply("Stiker tidak ditemukan.");
 

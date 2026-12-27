@@ -1,4 +1,4 @@
-import { faaa } from "../../lib/request.js";
+import { luna } from "../../lib/request.js";
 import { requireMedia, uploadMedia } from "../../lib/helpers.js";
 
 export default {
@@ -20,10 +20,9 @@ export default {
         const uploadUrl = await uploadMedia(client, m);
         if (!uploadUrl) return await m.reply("Gagal mengunggah gambar.");
 
-        const res = await faaa("/faa/qr-detect", {
+        const result = await luna("/v1/tools/qrcode-scan", {
             url: uploadUrl
-        });
-        const result = res?.result;
-        await m.reply(result || "QR Code tidak terdeteksi.");
+        }).catch(() => null);
+        await m.reply(typeof result === "string" ? result : (result?.data || "QR Code tidak terdeteksi."));
     }
 };

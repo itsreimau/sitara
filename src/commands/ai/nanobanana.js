@@ -1,4 +1,4 @@
-import { andre } from "../../lib/request.js";
+import { luna } from "../../lib/request.js";
 import { bold } from "../../lib/format.js";
 import { requireMedia, requireText, uploadMedia } from "../../lib/helpers.js";
 
@@ -32,11 +32,11 @@ export default {
         const imageUrl = await uploadMedia(client, m);
         if (!imageUrl) return await m.reply("Gagal mengunggah gambar.");
 
-        const result = await andre("/api", {
-            endpoint: "editimg",
+        const result = await luna("/v1/ai/edit", {
             prompt: input,
-            imageUrl
-        });
+            url: imageUrl
+        }).catch(() => null);
+        if (!result) return await m.reply("Gagal mengedit gambar.");
 
         await client.sendMedia(m.chat, result, `${bold("Prompt")}: ${input}`, m);
     }

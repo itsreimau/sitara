@@ -10,15 +10,15 @@ export default {
         prefix,
         command
     }) => {
-        const resultUrl = await convertMedia(client, m, "mp3", {
+        const result = await convertMedia(client, m, "mp3", {
             prefix,
             command
         });
-        if (!resultUrl) return;
+        if (!result) return;
 
-        await client.sendMedia(m.chat, resultUrl, "", m, {
+        await client.sendMedia(m.chat, result, "", m, {
             audio: true,
-            mimetype: "audio/mpeg",
+            mimetype: "audio/mpeg"
         });
     }
 };

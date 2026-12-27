@@ -13,14 +13,13 @@ export default {
         const apis = Object.values(listApis());
         const results = await Promise.all(apis.map(async (api) => {
             try {
-                const res = await requestRaw(api.baseURL, {
-                    timeout: 5000,
-                    allowErrorStatus: true
+                const res = await requestRaw(api.openapi, {
+                    timeout: 5000
                 });
-                const ok = res.status >= 200 && res.status < 500;
+                const ok = res.status >= 200 && res.status < 300;
                 return `- ${api.baseURL}: ${ok ? "OK" : "Error"} (${res.status})`;
-            } catch (err) {
-                return `- ${api.baseURL}: Offline (${err.status || "No response"})`;
+            } catch (error) {
+                return `- ${api.baseURL}: Offline (${error.message || "No response"})`;
             }
         }));
 

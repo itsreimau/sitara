@@ -1,7 +1,9 @@
 import { Request } from "@itsliaaa/starforge";
 
-const defaultTimeout = Number(process.env.FETCH_TIMEOUT) || 60000;
 const userAgent = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.2 Safari/605.1.15";
+const defaultTimeout = Number(process.env.FETCH_TIMEOUT) || 60000;
+
+export const lunaBase = "https://api-luna.hofeda4501.serv00.net";
 
 const baseOptions = (options = {}) => ({
     ...options,
@@ -12,41 +14,72 @@ const baseOptions = (options = {}) => ({
     timeout: options.timeout ?? defaultTimeout
 });
 
-function buildQuery(params = {}) {
-    const clean = Object.entries(params).filter(([, v]) => v !== undefined && v !== null);
-    const qs = new URLSearchParams(clean).toString();
-    return qs ? `?${qs}` : "";
+function buildUrl(path, params = {}) {
+    const url = new URL(lunaBase + (path.startsWith("/") ? path : `/${path}`));
+    for (const [key, value] of Object.entries(params)) {
+        if (value === undefined || value === null || value === "") continue;
+        url.searchParams.set(key, String(value));
+    }
+    return url;
 }
 
-const apiBases = {
-    andre: "https://andre-api.biz.id",
-    faaa: "https://api-faa.my.id/faa",
-    nexray: "https://api.nexray.eu.cc",
-    omegatech: "https://api.omegatech.app",
-    zellrayy: "https://zellrayy.com"
-};
+export async function luna(path, params = {}, options = {}) {
+    const url = buildUrl(path, params);
+    const res = await Request.request(url.toString(), {
+        method: options.method || "GET",
+        body: options.body,
+        ...baseOptions(options),
+        redirect: "follow"
+    });
 
-function createUrl(apiName, path = "", params = {}) {
-    const base = apiBases[apiName];
-    if (!base) throw new Error(`API base "${apiName}" tidak ditemukan.`);
-    const cleanBase = base.replace(/\/$/, "");
-    const cleanPath = path ? `/${path.replace(/^\//, "")}` : "";
-    return cleanBase + cleanPath + buildQuery(params);
+    const type = res.headers?.["content-type"] || res.headers?.get?.("content-type") || "";
+
+    if (/^(image|audio|video)\//.test(type)) {
+        if (res.status && res.status >= 400) throw new Error(`Luna ${path} gagal (${res.status}).`);
+        return Buffer.from(res.data);
+    }
+
+    let body = res.data;
+    if (!body || typeof body === "string") {
+        try {
+            body = JSON.parse(body);
+        } catch {
+            throw new Error(`Luna ${path} mengembalikan respons tidak valid (${res.status}).`);
+        }
+    }
+
+    if ((res.status && res.status >= 400) || body?.status === false) throw new Error(body?.message || `Luna ${path} gagal (${res.status}).`);
+    return body?.result ?? body;
 }
 
-const makeApi = (apiName) => (path = "", params = {}, options = {}) => {
-    const url = createUrl(apiName, path, params);
-    return Request.request(url, baseOptions(options));
-};
-
-export const andre = makeApi("andre");
-export const faaa = makeApi("faaa");
-export const nexray = makeApi("nexray");
-export const omegatech = makeApi("omegatech");
-export const zellrayy = makeApi("zellrayy");
-
-export const requestRaw = (url, options = {}) => Request.request(url, baseOptions(options));
+export async function fetchUrl(url, options = {}) {
+    const res = await Request.request(url, {
+        ...baseOptions(options),
+        redirect: "follow"
+    });
+    if (res.status && res.status >= 400) throw new Error(`Gagal mengambil media (${res.status}).`);
+    return {
+        buffer: Buffer.from(res.data),
+        contentType: res.headers?.["content-type"] || res.headers?.get?.("content-type") || "application/octet-stream",
+        headers: res.headers
+    };
+}
 
 export function listApis() {
-    return Object.fromEntries(Object.entries(apiBases).map(([name, baseURL]) => [name, { baseURL }]));
+    return {
+        luna: {
+            baseURL: lunaBase,
+            docs: `${lunaBase}/docs/`,
+            openapi: `${lunaBase}/openapi.json`
+        }
+    };
 }
+
+export const requestRaw = async (url, options = {}) => {
+    const res = await fetchUrl(url, options);
+    return {
+        status: 200,
+        headers: res.headers,
+        data: res.buffer
+    };
+};

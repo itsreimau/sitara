@@ -10,12 +10,12 @@ export default {
         prefix,
         command
     }) => {
-        const resultUrl = await convertMedia(client, m, "png", {
+        const result = await convertMedia(client, m, "png", {
             prefix,
             command
         });
-        if (!resultUrl) return;
+        if (!result) return;
 
-        await client.sendMedia(m.chat, resultUrl, "", m);
+        await client.sendMedia(m.chat, result, "", m);
     }
 };

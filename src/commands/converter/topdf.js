@@ -9,13 +9,13 @@ export default {
         prefix,
         command
     }) => {
-        const resultUrl = await convertMedia(client, m, "pdf", {
+        const result = await convertMedia(client, m, "pdf", {
             prefix,
             command
         });
-        if (!resultUrl) return;
+        if (!result) return;
 
-        await client.sendMedia(m.chat, resultUrl, "", m, {
+        await client.sendMedia(m.chat, result, "", m, {
             document: true,
             mimetype: "application/pdf",
             fileName: "result.pdf"

@@ -465,14 +465,13 @@ export function createMessageHandler({
                 const cmd = commandIndex.get(parsed.command.toLowerCase());
                 if (!cmd) {
                     const suggestion = findClosestCommand(parsed.command, commandIndex);
-                    if (suggestion) {
+                    if (suggestion)
                         await client.sendInteractive(m.chat, [{
                             text: "Jalankan",
                             id: `${parsed.prefix + suggestion} ${parsed.text}`.trim()
                         }], m, {
                             text: `Perintah tidak ditemukan. Mungkin maksud Anda: ${format.inlineCode(parsed.prefix + suggestion)}?`
                         }).catch(async () => await m.reply(`Perintah tidak ditemukan. Mungkin maksud Anda: ${format.inlineCode(parsed.prefix + suggestion)}?`));
-                    }
                     return;
                 }
 

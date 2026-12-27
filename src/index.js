@@ -16,7 +16,7 @@ const config = {
     ownerName: process.env.OWNER_NAME || "Owner",
     ownerJids: (process.env.OWNER_JIDS || "").split(",").map(s => s.trim()).filter(Boolean),
     botPhone: (process.env.BOT_PHONE || "").replace(/\D/g, ""),
-    customPairingCode: process.ENV.CUSTOM_PAIRING_CODE || "1L0V3Y0U",
+    customPairingCode: process.env.CUSTOM_PAIRING_CODE || "1L0V3Y0U",
     timeZone: process.env.TIMEZONE || "Asia/Jakarta",
     botThumbnail: process.env.BOT_THUMBNAIL || "https://picsum.photos/1280/720",
     botGroupJid: process.env.BOT_GROUP_JID || "",

@@ -112,7 +112,7 @@ export default {
             text: summary,
             footer: config.ownerName
         }).catch(async () => {
-            await client.sendText(m.chat, `${summary}\n\nKetik ${prefix}menu all untuk melihat semua perintah.`, m, {
+            await client.sendText(m.chat, [summary, "", `Ketik ${prefix}menu all untuk melihat semua perintah.`].join("\n"), m, {
                 mentions: [senderKey]
             });
         });

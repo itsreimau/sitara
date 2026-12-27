@@ -31,37 +31,26 @@ export async function luna(path, params = {}, options = {}) {
         ...baseOptions(options),
         redirect: "follow"
     });
-
-    const type = res.headers?.["content-type"] || res.headers?.get?.("content-type") || "";
-
-    if (/^(image|audio|video)\//.test(type)) {
-        if (res.status && res.status >= 400) throw new Error(`Luna ${path} gagal (${res.status}).`);
-        return Buffer.from(res.data);
-    }
-
-    let body = res.data;
-    if (!body || typeof body === "string") {
-        try {
-            body = JSON.parse(body);
-        } catch {
-            throw new Error(`Luna ${path} mengembalikan respons tidak valid (${res.status}).`);
-        }
-    }
-
-    if ((res.status && res.status >= 400) || body?.status === false) throw new Error(body?.message || `Luna ${path} gagal (${res.status}).`);
-    return body?.result ?? body;
+    if (res?.status === false) throw new Error(res?.message || `Luna ${path} gagal.`);
+    return res?.result ?? res;
 }
 
 export async function fetchUrl(url, options = {}) {
-    const res = await Request.request(url, {
-        ...baseOptions(options),
-        redirect: "follow"
+    const {
+        timeout,
+        ...rest
+    } = baseOptions(options);
+    const res = await fetch(url, {
+        ...rest,
+        redirect: rest.redirect || "follow",
+        signal: AbortSignal.timeout(timeout)
     });
-    if (res.status && res.status >= 400) throw new Error(`Gagal mengambil media (${res.status}).`);
+    const buffer = Buffer.from(await res.arrayBuffer());
+    if (!res.ok) throw new Error(`Gagal mengambil media (${res.status}).`);
     return {
-        buffer: Buffer.from(res.data),
-        contentType: res.headers?.["content-type"] || res.headers?.get?.("content-type") || "application/octet-stream",
-        headers: res.headers
+        buffer,
+        contentType: res.headers.get("content-type") || "application/octet-stream",
+        headers: Object.fromEntries(res.headers.entries())
     };
 }
 

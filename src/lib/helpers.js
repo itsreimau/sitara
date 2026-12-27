@@ -1,8 +1,17 @@
-import { Utilities } from "@itsliaaa/starforge";
+import { Scraper, Utilities } from "@itsliaaa/starforge";
+import { execFile } from "node:child_process";
 import { Jimp } from "jimp";
 import { parseArgs } from "node:util";
-import { luna } from "./request.js";
 import * as format from "./format.js";
+
+const ffmpegPath = process.env.FFMPEG_PATH || "ffmpeg";
+const ffmpegTimeoutMs = Number(process.env.FFMPEG_TIMEOUT) || 120000;
+const imageSignatures = [
+    [0x89, 0x50, 0x4e, 0x47],
+    [0xff, 0xd8, 0xff],
+    [0x47, 0x49, 0x46, 0x38],
+    [0x52, 0x49, 0x46, 0x46]
+];
 
 export function getJidUser(jid) {
     if (!jid) return "";
@@ -243,24 +252,87 @@ export async function downloadMedia(m, sources = ["primary", "quoted"]) {
     return null;
 }
 
+function runProcess(command, args, {
+    input,
+    timeout = ffmpegTimeoutMs
+} = {}) {
+    return new Promise((resolve, reject) => {
+        const child = execFile(command, args, {
+            encoding: "buffer",
+            timeout,
+            maxBuffer: 512 * 1024 * 1024,
+            windowsHide: true
+        }, (error, stdout, stderr) => {
+            if (error) {
+                const detail = (stderr?.toString() || error.message || "").trim().split("\n").slice(-3).join(" ");
+                return reject(new Error(detail || "Proses gagal."));
+            }
+            resolve(Buffer.from(stdout));
+        });
+
+        if (input) {
+            child.stdin.on("error", () => {});
+            child.stdin.end(input);
+        }
+    });
+}
+
+function isImageBuffer(buffer) {
+    if (!buffer?.length) return false;
+    return imageSignatures.some(sig => sig.every((byte, i) => buffer[i] === byte));
+}
+
+export async function convertBuffer(buffer, target) {
+    if (!buffer?.length) throw new Error("Media kosong.");
+
+    const pre = ["-hide_banner", "-loglevel", "error", "-y"];
+    const common = [...pre, "-i", "pipe:0"];
+    const toOutput = (...args) => runProcess(ffmpegPath, [...common, ...args, "pipe:1"], {
+        input: buffer
+    });
+    const toOutputPre = (beforeInput, ...args) => runProcess(ffmpegPath, [...pre, ...beforeInput, "-i", "pipe:0", ...args, "pipe:1"], {
+        input: buffer
+    });
+
+    switch (target) {
+        case "png":
+            return toOutput("-frames:v", "1", "-f", "image2", "-c:v", "png");
+        case "jpg":
+            return toOutput("-frames:v", "1", "-f", "image2", "-c:v", "mjpeg", "-q:v", "2");
+        case "gif":
+            return toOutput("-vf", "fps=10,scale=320:-1:flags=lanczos", "-loop", "0", "-f", "gif");
+        case "mp3":
+            return toOutput("-vn", "-c:a", "libmp3lame", "-q:a", "4", "-f", "mp3");
+        case "mp4": {
+            const video = ["-c:v", "libx264", "-preset", "veryfast", "-crf", "26", "-pix_fmt", "yuv420p", "-movflags", "+frag_keyframe+empty_moov+default_base_moof", "-f", "mp4"];
+            if (isImageBuffer(buffer)) return toOutputPre(["-loop", "1"], "-t", "3", "-r", "25", ...video, "-an");
+            try {
+                return await toOutput(...video, "-c:a", "aac");
+            } catch {
+                return await toOutput(...video, "-an");
+            }
+        }
+        default:
+            throw new Error(`Target konversi tidak didukung: ${target}`);
+    }
+}
+
 export async function uploadMedia(client, m, sources = ["primary", "quoted"]) {
     const buffer = await downloadMedia(m, sources);
     if (!buffer) return null;
 
     try {
-        const result = await luna("/v1/tools/upload", {}, {
-            method: "POST",
-            body: JSON.stringify({
-                data: buffer.toString("base64"),
-                filename: "media"
-            }),
-            headers: {
-                "content-type": "application/json"
-            }
-        });
-        const url = result?.url;
-        if (url && /^https?:\/\//.test(url)) return url;
+        const url = await Scraper.nekohime(buffer);
+        if (typeof url === "string" && /^https?:\/\//.test(url)) return url;
     } catch {}
+
+    if (isImageBuffer(buffer)) {
+        try {
+            const url = await Scraper.imgbb(buffer);
+            if (typeof url === "string" && /^https?:\/\//.test(url)) return url;
+        } catch {}
+    }
+
     return null;
 }
 
@@ -270,7 +342,7 @@ export async function convertMedia(client, m, target, {
     sources = ["quoted", "direct"],
     expectedTypes,
 } = {}) {
-    const convertEndpoints = {
+    const convertTargets = {
         png: {
             to: "png",
             type: "sticker"
@@ -290,14 +362,10 @@ export async function convertMedia(client, m, target, {
         mp3: {
             to: "mp3",
             type: "video"
-        },
-        wav: {
-            to: "wav",
-            type: "video"
         }
     };
 
-    const cfg = convertEndpoints[target];
+    const cfg = convertTargets[target];
     if (!cfg) {
         await m.reply(`Target konversi tidak didukung: ${target}`);
         return null;
@@ -312,17 +380,14 @@ export async function convertMedia(client, m, target, {
     });
     if (!media) return null;
 
-    const sourceUrl = await uploadMedia(client, m, sources);
-    if (!sourceUrl) {
-        await m.reply("Gagal mengunggah media.");
+    const buffer = await downloadMedia(m, ["primary", "quoted"]);
+    if (!buffer) {
+        await m.reply("Gagal mengunduh media.");
         return null;
     }
 
     try {
-        return await luna("/v1/tools/convert", {
-            url: sourceUrl,
-            to: cfg.to
-        });
+        return await convertBuffer(buffer, cfg.to);
     } catch (error) {
         await m.reply(`Konversi gagal: ${error.message}`);
         return null;

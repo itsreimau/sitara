@@ -1,3 +1,5 @@
+import { inlineCode } from "../../lib/format.js";
+
 export default {
     name: "reset",
     category: "profile",
@@ -30,6 +32,6 @@ export default {
             id: `${prefix + command} n`
         }], m, {
             text: "Reset data profil Anda? Data akan hilang permanen."
-        }).catch(async () => await m.reply(`Reset data profil Anda? Ketik ${prefix + command} y untuk lanjut.`));
+        }).catch(async () => await m.reply(`Reset data profil Anda? Ketik ${inlineCode(`${prefix + command} y`)} untuk lanjut.`));
     }
 };

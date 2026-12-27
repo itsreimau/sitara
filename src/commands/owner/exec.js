@@ -22,7 +22,7 @@ export default {
             stdout,
             stderr
         } = await execAsync(command, {
-            timeout: 60_000
+            timeout: 60000
         });
         await m.reply(monospace(stdout || stderr || "(no output)"));
     }

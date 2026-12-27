@@ -32,7 +32,7 @@ export default {
                 text: "Terdeteksi URL YouTube, pilih format unduhan."
             }).catch(async () => await m.reply(`Gunakan ${prefix}youtubeaudio ${input} atau ${prefix}youtubevideo ${input}`));
 
-        const res = await luna("/search/youtube", {
+        const res = await luna("/api/search/youtube", {
             query: input
         }).catch(() => null);
         const videos = res?.video || [];

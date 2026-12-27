@@ -55,11 +55,11 @@ function createYoutubeCommand({
 export default [createYoutubeCommand({
     name: "youtubeaudio",
     aliases: ["yta", "ytaudio", "ytmp3"],
-    endpoint: "/downloader/ytmp3",
+    endpoint: "/api/downloader/ytmp3",
     audio: true
 }), createYoutubeCommand({
     name: "youtubevideo",
     aliases: ["ytmp4", "ytv", "ytvideo"],
-    endpoint: "/downloader/ytmp4",
+    endpoint: "/api/downloader/ytmp4",
     audio: false
 })];

@@ -26,7 +26,7 @@ function createBratCommand({
 
             if (input.length > 1000) return await m.reply("Maksimal 1000 karakter.");
 
-            const result = await luna("/maker/brat", {
+            const result = await luna("/api/maker/brat", {
                 text: input,
                 animated
             }).catch(() => null);

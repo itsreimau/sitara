@@ -32,7 +32,7 @@ export default {
         const uploadUrl = await uploadMedia(client, m);
         if (!uploadUrl) return await m.reply("Gagal mengunggah media.");
 
-        const result = await luna("/maker/smeme", {
+        const result = await luna("/api/maker/smeme", {
             topText: top,
             bottomText: bottom,
             background: uploadUrl

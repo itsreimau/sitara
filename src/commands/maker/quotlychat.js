@@ -28,7 +28,7 @@ export default {
         const pp = await client.profile.getProfilePicture(sourceJid, "image").catch(() => null);
         const avatar = pp?.url || "https://placehold.net/avatar.png";
 
-        const result = await luna("/maker/quote", {
+        const result = await luna("/api/maker/quote", {
             text: input,
             name: sourceName,
             avatar

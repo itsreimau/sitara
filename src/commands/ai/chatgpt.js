@@ -34,7 +34,7 @@ export default {
         }
 
         const existing = Array.isArray(user.aiSession.chatgpt) ? user.aiSession.chatgpt : [];
-        const result = await luna("/ai/chatgpt", {
+        const result = await luna("/api/ai/chatgpt", {
             message: input,
             chatId: existing[0] || "",
             sessionId: existing[1] || ""

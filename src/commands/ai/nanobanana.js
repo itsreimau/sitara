@@ -32,7 +32,7 @@ export default {
         const imageUrl = await uploadMedia(client, m);
         if (!imageUrl) return await m.reply("Gagal mengunggah gambar.");
 
-        const result = await luna("/ai/edit", {
+        const result = await luna("/api/ai/edit", {
             prompt: input,
             url: imageUrl
         }).catch(() => null);

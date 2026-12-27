@@ -19,7 +19,7 @@ export default {
         });
         if (!input) return;
 
-        const result = await luna("/tools/qrcode", {
+        const result = await luna("/api/tools/qrcode", {
             text: input
         }).catch(() => null);
         if (!result) return await m.reply("Gagal membuat QR Code.");

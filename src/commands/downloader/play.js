@@ -42,7 +42,7 @@ export default {
         let trackUrl, title, artist;
 
         if (isSpotify) {
-            const searchRes = await luna("/search/spotify", {
+            const searchRes = await luna("/api/search/spotify", {
                 query: input
             }).catch(() => null);
             const tracks = searchRes?.tracks || [];
@@ -52,7 +52,7 @@ export default {
             title = searchResult?.title;
             artist = searchResult?.artist;
         } else {
-            const searchRes = await luna("/search/youtube", {
+            const searchRes = await luna("/api/search/youtube", {
                 query: input
             }).catch(() => null);
             const videos = searchRes?.video || [];
@@ -71,7 +71,7 @@ export default {
             `${bold("URL")}: ${trackUrl}`
         ].join("\n"));
 
-        const endpoint = isSpotify ? "/downloader/spotify" : "/downloader/ytmp3";
+        const endpoint = isSpotify ? "/api/downloader/spotify" : "/api/downloader/ytmp3";
         const dlRes = await luna(endpoint, {
             url: trackUrl
         }).catch(() => null);

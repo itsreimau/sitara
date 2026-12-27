@@ -20,7 +20,7 @@ export default {
         const uploadUrl = await uploadMedia(client, m);
         if (!uploadUrl) return await m.reply("Gagal mengunggah gambar.");
 
-        const result = await luna("/tools/qrcode-scan", {
+        const result = await luna("/api/tools/qrcode-scan", {
             url: uploadUrl
         }).catch(() => null);
         await m.reply(typeof result === "string" ? result : (result?.data || "QR Code tidak terdeteksi."));

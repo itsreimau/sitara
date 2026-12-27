@@ -19,7 +19,7 @@ export default {
         });
         if (!url) return;
 
-        const result = await luna("/downloader/pinterest", {
+        const result = await luna("/api/downloader/pinterest", {
             url
         }).catch(() => null);
         const mediaUrl = result?.downloads?.[0]?.url || result?.media?.[0]?.url || result?.url;

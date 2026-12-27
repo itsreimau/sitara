@@ -19,7 +19,7 @@ export default {
         });
         if (!url) return;
 
-        const result = await luna("/downloader/tiktok", {
+        const result = await luna("/api/downloader/tiktok", {
             url
         }).catch(() => null);
         if (!result?.media?.length) return await m.reply("Media tidak ditemukan.");

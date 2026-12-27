@@ -19,7 +19,7 @@ export default [{
         const uploadUrl = await uploadMedia(client, m);
         if (!uploadUrl) return await m.reply("Gagal mengunggah gambar.");
 
-        const result = await luna("/tools/hdphoto", {
+        const result = await luna("/api/tools/hdphoto", {
             url: uploadUrl
         }).catch(() => null);
         const mediaUrl = result?.url || result;
@@ -49,7 +49,7 @@ export default [{
         const uploadUrl = await uploadMedia(client, m);
         if (!uploadUrl) return await m.reply("Gagal mengunggah video.");
 
-        const result = await luna("/tools/hdvideo", {
+        const result = await luna("/api/tools/hdvideo", {
             url: uploadUrl
         }).catch(() => null);
         const mediaUrl = result?.url || result?.download || result;

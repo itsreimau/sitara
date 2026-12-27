@@ -21,7 +21,7 @@ export default {
         });
         if (!input) return;
 
-        const res = await luna("/search/tiktok", {
+        const res = await luna("/api/search/tiktok", {
             query: input
         }).catch(() => null);
         const selected = Utilities.randomValue(res);

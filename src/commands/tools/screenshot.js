@@ -19,7 +19,7 @@ export default {
         });
         if (!url) return;
 
-        const result = await luna("/tools/screenshot", {
+        const result = await luna("/api/tools/screenshot", {
             url
         }).catch(() => null);
         const screenshotUrl = result?.screenshot_url;

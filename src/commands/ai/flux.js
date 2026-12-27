@@ -18,7 +18,7 @@ export default {
         });
         if (!input) return;
 
-        const result = await luna("/ai/flux", {
+        const result = await luna("/api/ai/flux", {
             prompt: input
         }).catch(() => null);
         if (!result) return await m.reply("Gagal membuat gambar.");

@@ -3,7 +3,7 @@ import { bold } from "../../lib/format.js";
 import { requireText } from "../../lib/helpers.js";
 
 export default {
-    name: "lyric",
+    name: "lyrics",
     aliases: ["lirik"],
     category: "tools",
     run: async ({
@@ -22,13 +22,14 @@ export default {
         const result = await luna("/api/search/lyrics", {
             query: input
         }).catch(() => null);
-        if (!result?.lyrics?.plain_lyrics) return await m.reply("Lirik tidak ditemukan.");
+        const lyrics = result?.items?.[0];
+        if (!lyrics?.lyrics) return await m.reply("Lirik tidak ditemukan.");
 
         await m.reply([
-            `${result.lyrics.plain_lyrics}`,
+            `${lyrics.lyrics}`,
             "",
-            `${bold("Judul")}: ${result.title}`,
-            `${bold("Artis")}: ${result.artist}`
+            `${bold("Judul")}: ${lyrics.title}`,
+            `${bold("Artis")}: ${lyrics.artist}`
         ].join("\n"));
     }
 };

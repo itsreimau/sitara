@@ -45,7 +45,7 @@ export default {
             const searchRes = await luna("/api/search/spotify", {
                 query: input
             }).catch(() => null);
-            const tracks = searchRes?.tracks || [];
+            const tracks = searchRes?.items || [];
             const searchResult = tracks[searchIndex];
 
             trackUrl = searchResult?.url;
@@ -55,7 +55,7 @@ export default {
             const searchRes = await luna("/api/search/youtube", {
                 query: input
             }).catch(() => null);
-            const videos = searchRes?.video || [];
+            const videos = searchRes?.items || [];
             const searchResult = videos[searchIndex];
 
             trackUrl = searchResult?.url;

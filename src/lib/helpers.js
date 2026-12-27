@@ -371,7 +371,7 @@ export async function convertMedia(client, m, target, {
         return null;
     }
 
-    const types = expectedTypes ?? (cfg.type === "any" ? ["image", "video", "sticker", "document"] : [cfg.type]);
+    const types = expectedTypes || (cfg.type === "any" ? ["image", "video", "sticker", "document"] : [cfg.type]);
 
     const media = await requireMedia(m, types, {
         prefix,

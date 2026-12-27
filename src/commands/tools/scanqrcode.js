@@ -23,6 +23,6 @@ export default {
         const result = await luna("/api/tools/qrcode-scan", {
             url: uploadUrl
         }).catch(() => null);
-        await m.reply(typeof result === "string" ? result : (result?.data || "QR Code tidak terdeteksi."));
+        await m.reply(result.found ? result.text : (result?.text || "QR Code tidak terdeteksi."));
     }
 };

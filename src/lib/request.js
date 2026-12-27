@@ -11,7 +11,7 @@ const baseOptions = (options = {}) => ({
         "User-Agent": userAgent,
         ...(options.headers || {})
     },
-    timeout: options.timeout ?? defaultTimeout
+    timeout: options.timeout || defaultTimeout
 });
 
 function buildUrl(path, params = {}) {
@@ -32,7 +32,7 @@ export async function luna(path, params = {}, options = {}) {
         redirect: "follow"
     });
     if (res?.status === false) throw new Error(res?.message || `Luna ${path} gagal.`);
-    return res?.result ?? res;
+    return res?.data || res;
 }
 
 export async function fetchUrl(url, options = {}) {

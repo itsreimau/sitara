@@ -24,7 +24,7 @@ export default {
         const res = await luna("/api/search/tiktok", {
             query: input
         }).catch(() => null);
-        const selected = Utilities.randomValue(res);
+        const selected = Utilities.randomValue(res.items);
         if (!selected?.play) return await m.reply("Video tidak ditemukan.");
 
         const caption = `${bold("Kueri")}: ${input}`;

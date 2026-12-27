@@ -35,7 +35,7 @@ export default {
         const res = await luna("/api/search/youtube", {
             query: input
         }).catch(() => null);
-        const videos = res?.video || [];
+        const videos = res?.items || [];
         if (!Array.isArray(videos) || !videos.length) return await m.reply("Hasil tidak ditemukan.");
 
         const out = videos.map(item => [

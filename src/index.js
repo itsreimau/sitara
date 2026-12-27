@@ -23,7 +23,7 @@ const config = {
     botGroupLink: process.env.BOT_GROUP_LINK || "",
     stickerPack: process.env.STICKER_PACK || "",
     stickerAuthor: process.env.STICKER_AUTHOR || "",
-    cooldownMs: Number(process.env.COOLDOWN_MS ?? 5000),
+    cooldownMs: Number(process.env.COOLDOWN_MS || 5000),
     unavailableAtNight: process.env.UNAVAILABLE_AT_NIGHT === "true",
     restrict: process.env.RESTRICT === "true",
     selfReply: process.env.SELF_REPLY !== "false",

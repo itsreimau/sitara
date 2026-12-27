@@ -24,8 +24,8 @@ export default {
         const res = await luna("/api/search/pinterest", {
             query: input
         }).catch(() => null);
-        const selected = Utilities.randomValue(res);
-        const mediaUrl = selected?.images?.orig?.url || selected?.url || selected?.image || selected?.thumbnail;
+        const selected = Utilities.randomValue(res.items);
+        const mediaUrl = selected?.url || selected?.thumbnail;
         if (!mediaUrl) return await m.reply("Gambar tidak ditemukan.");
 
         const caption = `${bold("Kueri")}: ${input}`;
